@@ -674,10 +674,6 @@
       if (newW && state.profile.weight !== prevW) state.weights.unshift({ ts: Date.now(), date: fmtEntryTs(Date.now()), val: newW });
       appSave(); closeModals(); showToast(t().tProfSaved);
     }
-      const newW = parseFloat(state.profile.weight);
-      if (newW && state.profile.weight !== prevW) state.weights.unshift({ ts: Date.now(), date: fmtEntryTs(Date.now()), val: newW });
-      appSave(); closeModals(); showToast(t().tProfSaved);
-    }
     function appLoad() {
       const saved = localStorage.getItem('fastingApp_v1');
       if (saved) {
