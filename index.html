@@ -650,7 +650,6 @@
       document.getElementById('addrTon').innerText = AUTHOR_LINKS.ton;
       updateBmiPreview();
     }
-
     function updateBmiPreview() {
       const L = t(), h = parseFloat(document.getElementById('profHeight').value), w = parseFloat(document.getElementById('profWeight').value), box = document.getElementById('bmiBox');
       if (h > 80 && w > 25) {
@@ -675,7 +674,6 @@
       if (newW && state.profile.weight !== prevW) state.weights.unshift({ ts: Date.now(), date: fmtEntryTs(Date.now()), val: newW });
       appSave(); closeModals(); showToast(t().tProfSaved);
     }
-
       const newW = parseFloat(state.profile.weight);
       if (newW && state.profile.weight !== prevW) state.weights.unshift({ ts: Date.now(), date: fmtEntryTs(Date.now()), val: newW });
       appSave(); closeModals(); showToast(t().tProfSaved);
