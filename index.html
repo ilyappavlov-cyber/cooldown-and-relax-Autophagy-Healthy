@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Autophagy Healing</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Autophagy Healing" />
+  <style>
+    :root { --bg: #0F172A; --card: #1E293B; --accent: #38BDF8; --red: #EF4444; --text: #F8FAFC; --muted: #94A3B8; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background-color: var(--bg); color: var(--text); }
+    body { display: flex; flex-direction: column; justify-content: space-between; padding: calc(env(safe-area-inset-top) + 6px) 14px calc(env(safe-area-inset-bottom) + 8px) 14px; }
+    .scripture-bar { text-align: center; font-size: 11px; font-style: italic; color: #FDE68A; background: rgba(30, 41, 59, 0.85); border: 1px solid #334155; border-radius: 10px; padding: 5px 8px; line-height: 1.25; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .brand-mini { font-size: 12.5px; font-weight: 900; letter-spacing: 0.7px; color: var(--red); text-transform: uppercase; white-space: nowrap; }
+    .goal-box { display: flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--muted); }
+    .goal-box input { width: 46px; padding: 4px; border-radius: 8px; border: 1px solid #334155; background: var(--card); color: #FFF; text-align: center; font-weight: bold; font-size: 13px; }
+    .goal-box select { padding: 4px 6px; border-radius: 8px; border: 1px solid #334155; background: var(--card); color: var(--accent); font-weight: 700; font-size: 12px; cursor: pointer; }
+    .dial-card { background: radial-gradient(circle at center, #1E293B 0%, #0F172A 100%); border: 1px solid #334155; border-radius: 20px; padding: 8px 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); display: flex; flex-direction: column; align-items: center; }
+    .dial-wrap { position: relative; width: 168px; height: 168px; display: flex; align-items: center; justify-content: center; margin: 1px 0 3px 0; }
+    .dial-svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+    .dial-inner { position: relative; z-index: 2; text-align: center; display: flex; flex-direction: column; align-items: center; width: 132px; }
+    .dial-title { font-size: 9px; font-weight: 900; color: var(--red); letter-spacing: 0.7px; line-height: 1.1; text-transform: uppercase; margin-bottom: 2px; }
+    .timer-display { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); line-height: 1.15; }
+    .remain-text { font-size: 10px; color: var(--muted); font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .remain-text.done { color: #34D399; }
+    .phase-text { text-align: center; color: var(--accent); font-weight: 600; font-size: 12px; margin-bottom: 4px; }
+    .badge { width: 100%; background: #1E293B; border: 1px solid #334155; padding: 5px; border-radius: 10px; text-align: center; font-size: 11px; font-weight: 600; margin-bottom: 6px; }
+    .badge.active { background: #064E3B; border-color: #10B981; color: #A7F3D0; }
+    .meta-strip { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.7); border: 1px solid #334155; border-radius: 9px; padding: 4px 8px; font-size: 10.5px; color: #CBD5E1; margin-bottom: 6px; }
+    .meta-strip span strong { color: #FBBF24; }
+    .card { background: var(--card); border: 1px solid #334155; border-radius: 16px; padding: 8px 12px; }
+    .btn { width: 100%; padding: 9px; border: none; border-radius: 11px; background: var(--accent); color: #0F172A; font-size: 14px; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-block; text-align: center; }
+    .btn.stop { background: var(--red); color: #FFF; }
+    .btn.gold { background: #F59E0B; color: #0F172A; }
+    .btn.small { padding: 7px 8px; font-size: 12px; }
+    .btn.outline { background: rgba(15, 23, 42, 0.65); border: 1px solid #475569; color: #FFF; }
+    .btn.icon-del { width: auto; padding: 3px 7px; font-size: 11px; background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.45); color: #FCA5A5; border-radius: 7px; }
+    .btn.icon-pdf { width: auto; padding: 3px 7px; font-size: 11px; background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.45); color: #7DD3FC; border-radius: 7px; }
+    .row { display: flex; gap: 8px; align-items: center; width: 100%; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .stat-box { background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 7px 4px; text-align: center; }
+    .stat-val { font-size: 14px; font-weight: 800; color: var(--accent); }
+    .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .alert-mini { background: rgba(69, 10, 10, 0.85); border: 1px solid #DC2626; border-radius: 11px; padding: 6px 10px; font-size: 10.5px; line-height: 1.25; color: #FECACA; }
+    .disclaimer-mini { font-size: 9.5px; color: var(--muted); text-align: center; line-height: 1.2; }
+    .nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .nav-pill { background: var(--card); border: 1px solid #334155; color: #FFF; padding: 8px 1px; border-radius: 10px; font-size: 10px; font-weight: 600; text-align: center; cursor: pointer; }
+    .modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; display: none; padding: 0; margin: 0; z-index: 50; }
+    .modal.open { display: block; }
+    .modal-body { display: block; width: 100%; height: 100%; border-radius: 0; border: none; padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 90px) 16px; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+    .modal-header h2 { margin: 0; font-size: 17px; letter-spacing: 0.2px; }
+    .close-btn { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.18); color: #FFF; width: 32px; height: 32px; border-radius: 50%; font-size: 15px; font-weight: bold; cursor: pointer; flex-shrink: 0; }
+    .theme-refeed { background: radial-gradient(circle at top right, #065F46 0%, #064E3B 35%, #071917 100%); }
+    .theme-help { background: radial-gradient(circle at top left, #1E3A8A 0%, #172554 40%, #090D1F 100%); }
+    .theme-journal { background-color: #161412; background-image: linear-gradient(rgba(251,191,36,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(251,191,36,0.05) 1px, transparent 1px), radial-gradient(circle at top right, #451A03 0%, #1C1917 55%, #0C0A09 100%); background-size: 22px 22px, 22px 22px, 100% 100%; }
+    .theme-profile { background: radial-gradient(circle at top right, #4C1D95 0%, #2E1065 40%, #0F0722 100%); }
+    .theme-settings { background-color: #0F172A; background-image: radial-gradient(rgba(148,163,184,0.12) 1px, transparent 1px), linear-gradient(180deg, #1E293B 0%, #0F172A 100%); background-size: 16px 16px, 100% 100%; }
+    .theme-start { background: radial-gradient(circle at center, #0C4A6E 0%, #0F172A 75%); }
+    .theme-report { background: #0B1120; }
+    .field-lbl { font-size: 11px; color: #CBD5E1; display: block; margin-bottom: 4px; }
+    input.field, textarea.field, select.field { display: block; width: 100%; max-width: 100%; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16); background: rgba(15, 23, 42, 0.85); color: #FFF; font-size: 14px; margin: 0 0 10px 0; color-scheme: dark; -webkit-appearance: none; appearance: none; }
+    textarea.field { min-height: 76px; line-height: 1.4; resize: vertical; }
+    .bmi-box { background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; padding: 8px 10px; font-size: 12px; margin-bottom: 10px; text-align: center; color: var(--accent); line-height: 1.4; }
+    .chart-card { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(251, 191, 36, 0.28); border-radius: 12px; padding: 10px; margin-bottom: 10px; }
+    .item-box { border-top: 1px solid rgba(255,255,255,0.12); padding: 8px 0; font-size: 12px; line-height: 1.4; word-break: break-word; }
+    .item-flex { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .phase-tag { display: inline-block; background: rgba(15, 23, 42, 0.8); border: 1px solid #38BDF8; color: #38BDF8; border-radius: 6px; padding: 1px 6px; font-size: 10.5px; font-weight: 700; margin-right: 4px; }
+    .act-tag { display: inline-block; background: #064E3B; border: 1px solid #10B981; color: #A7F3D0; border-radius: 6px; padding: 1px 6px; font-size: 10.5px; font-weight: 700; margin-right: 4px; }
+    .crypto-row { display: flex; gap: 6px; align-items: center; background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; padding: 6px 8px; margin-bottom: 6px; }
+    .crypto-addr { flex: 1; font-size: 11px; font-family: monospace; color: #CBD5E1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .toast { position: fixed; top: calc(env(safe-area-inset-top) + 10px); left: 14px; right: 14px; background: #0284C7; color: #FFF; padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 600; text-align: center; display: none; z-index: 100; box-shadow: 0 6px 20px rgba(0,0,0,0.45); }
+    .report-sheet { background: #FFFFFF; color: #0F172A; border-radius: 14px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+    .rep-head { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid #0F172A; padding-bottom: 12px; margin-bottom: 12px; }
+    .rep-brand { flex: 1; }
+    .rep-brand h1 { margin: 0; font-size: 18px; font-weight: 900; color: #DC2626; letter-spacing: 0.6px; text-transform: uppercase; }
+    .rep-brand p { margin: 3px 0 0 0; font-size: 11px; color: #475569; font-style: italic; }
+    .rep-user-card { background: #F1F5F9; border: 1px solid #CBD5E1; border-radius: 10px; padding: 10px; margin-bottom: 12px; font-size: 12px; line-height: 1.45; }
+    .rep-sec-title { font-size: 13px; font-weight: 800; color: #0F172A; border-left: 4px solid #0284C7; padding-left: 8px; margin: 14px 0 8px 0; text-transform: uppercase; }
+    .rep-grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+    .rep-kpi { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 8px; }
+    .rep-kpi-lbl { font-size: 10px; color: #64748B; text-transform: uppercase; font-weight: 700; }
+    .rep-kpi-val { font-size: 14px; font-weight: 800; color: #0F172A; margin-top: 2px; }
+    .rep-chart-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+    @media print {
+      body > *:not(#modalReport) { display: none !important; }
+      #modalReport { position: static !important; display: block !important; background: #FFF !important; }
+      #modalReport .modal-body { padding: 0 !important; background: #FFF !important; overflow: visible !important; }
+      .no-print { display: none !important; }
+      .report-sheet { box-shadow: none !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+  <div id="scriptureBar" class="scripture-bar">«Возверзи на Господа печаль твою и Той тя препирается»</div>
+  <div class="top-bar">
+    <span class="brand-mini">● AUTOPHAGY HEALING</span>
+    <div class="goal-box">
+      <span id="lblGoal">Цель:</span>
+      <input type="number" id="goalValue" value="3" min="1" max="720" onchange="appSave()" />
+      <select id="goalUnit" onchange="appChangeGoalUnit()">
+        <option value="days" id="optUnitDays">дн.</option>
+        <option value="hours" id="optUnitHours">ч.</option>
+      </select>
+    </div>
+  </div>
+  <div class="dial-card">
+    <div class="dial-wrap">
+      <svg class="dial-svg" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="88" fill="#1E293B" stroke="#334155" stroke-width="6" />
+        <circle id="dialProgress" cx="100" cy="100" r="88" fill="none" stroke="#38BDF8" stroke-width="6" stroke-linecap="round" stroke-dasharray="552.92" stroke-dashoffset="552.92" />
+        <g id="dialTicks"></g>
+      </svg>
+      <div class="dial-inner">
+        <div class="dial-title">AUTOPHAGY<br>HEALING</div>
+        <div id="timerText" class="timer-display">0д 00:00:00</div>
+        <div id="remainText" class="remain-text">🎯 Цель: 3д 00:00:00</div>
+      </div>
+    </div>
+    <div id="phaseText" class="phase-text">Готов к старту</div>
+    <div id="autophagyBadge" class="badge">⏳ Аутофагия включается через 16 ч.</div>
+    <div id="metaStrip" class="meta-strip">
+      <span id="metaBurn">🔥 ~0 ккал / 0 г жира</span>
+      <span id="metaElectro">🧂 Электролиты: норма</span>
+    </div>
+    <div class="row">
+      <button type="button" id="toggleBtn" class="btn" onclick="appToggle()">Начать</button>
+      <button type="button" id="btnEditStart" class="btn outline" style="width:auto; white-space:nowrap;" onclick="openStartModal()">🕒 Старт</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content: space-between; margin-bottom: 6px;">
+      <span style="font-size: 13px; font-weight: 700;" id="lblWaterTitle">💧 Вода: <span id="waterCount">0</span> стак.</span>
+      <span style="font-size: 12px; color: var(--accent); font-weight: 600;" id="waterMl">0 / 2000 мл</span>
+    </div>
+    <div class="row">
+      <button type="button" id="btnAddWater" class="btn small" onclick="appWater()">+ 1 стакан</button>
+      <button type="button" id="btnShare" class="btn small outline" onclick="appShare()">📤 Поделиться</button>
+    </div>
+  </div>
+  <div class="alert-mini" id="lblAlert">⚠️ <strong>Осторожно при подъеме:</strong> Возможен скачок давления. Вставайте медленно (посидите 10–15 сек).</div>
+  <div class="nav-grid">
+    <button type="button" id="navRefeed" class="nav-pill" onclick="openModal('modalRefeed')">🥗 Выход</button>
+    <button type="button" id="navHelp" class="nav-pill" onclick="openModal('modalHelp')">ℹ️ Справка</button>
+    <button type="button" id="navJournal" class="nav-pill" onclick="openJournalModal()">📓 Дневник</button>
+    <button type="button" id="navProfile" class="nav-pill" onclick="openModal('modalProfile')">👤 Профиль</button>
+    <button type="button" id="navSettings" class="nav-pill" onclick="openModal('modalSettings')">⚙️ Опции</button>
+  </div>
+  <div class="disclaimer-mini" id="lblDisclaimer">⚕️ Информационный инструмент (18+). Перед голоданием >24 ч. проконсультируйтесь с врачом.</div>
+  <div id="modalStart" class="modal">
+    <div class="modal-body theme-start">
+      <div class="modal-header"><h2 id="titleStart">🕒 Время начала голодания</h2><button type="button" class="close-btn" onclick="closeModals()">✕</button></div>
+      <label id="lblStartHint" class="field-lbl">Выберите дату и время старта:</label>
+      <input type="datetime-local" id="customStartInput" class="field" />
+      <button type="button" id="btnSaveStart" class="btn small" onclick="appSaveCustomStart()">Применить и запустить</button>
+    </div>
+  </div>
+  <div id="modalHelp" class="modal">
+    <div class="modal-body theme-help">
+      <div class="modal-header"><h2 id="titleHelp">ℹ️ Справка: Фазы и активность</h2><button type="button" class="close-btn" onclick="closeModals()">✕</button></div>
+      <div id="helpContent"></div>
+    </div>
+  </div>
+  <div id="modalRefeed" class="modal">
+    <div class="modal-body theme-refeed">
+      <div class="modal-header"><h2 id="titleRefeed">🥗 Вход и выход</h2><button type="button" class="close-btn" onclick="closeModals()">✕</button></div>
+      <div id="refeedCalcBox" class="bmi-box"></div>
+      <div id="refeedContent"></div>
+    </div>
+  </div>
+  <div id="modalProfile" class="modal">
+    <div class="modal-body theme-profile">
+      <div class="modal-header"><h2 id="titleProfile">👤 Персональный профиль</h2><button type="button" class="close-btn" onclick="closeModals()">✕</button></div>
+      <div class="grid-2">
+        <div><label id="lblFirstName" class="field-lbl">Имя:</label><input type="text" id="profFirstName" class="field" placeholder="Иван" /></div>
+        <div><label id="lblLastName" class="field-lbl">Фамилия:</label><input type="text" id="profLastName" class="field" placeholder="Иванов" /></div>
+      </div>
+      <label id="lblEmail" class="field-lbl">Электронная почта (Email):</label>
+      <input type="email" id="profEmail" class="field" placeholder="name@example.com" />
+      <div class="grid-2">
+        <div>
+          <label id="lblGender" class="field-lbl">Пол:</label>
+          <select id="profGender" class="field"><option value="male" id="optMale">Мужской</option><option value="female" id="optFemale">Женский</option></select>
+        </div>
+        <div><label id="lblAge" class="field-lbl">Возраст (лет):</label><input type="number" id="profAge" class="field" min="18" max="120" placeholder="35" /></div>
+      </div>
+      <div class="grid-2">
+        <div><label id="lblHeight" class="field-lbl">Рост (см):</label><input type="number" id="profHeight" class="field" min="100" max="250" placeholder="178" oninput="updateBmiPreview()" /></div>
+        <div><label id="lblProfWeight" class="field-lbl">Вес (кг):</label><input type="number" step="0.1" id="profWeight" class="field" min="30" max="300" placeholder="75.0" oninput="updateBmiPreview()" /></div>
+      </div>
+      <label id="lblProfCard" class="field-lbl">Банковская карта (только номер):</label>
+      <input type="text" id="profCard" class="field" inputmode="numeric" placeholder="0000 0000 0000 0000" />
+      <label id="lblProfBank" class="field-lbl">Банковский счёт / Реквизиты:</label>
+      <input type="text" id="profBank" class="field" placeholder="40817810000000000000 (Банк)" />
+      <div id="lblCardSafeHint" style="font-size:10px; color:#CBD5E1; margin:-4px 0 8px 0;">🔒 Указывайте только номер карты/счёта для переводов. Не вводите срок действия и CVV.</div>
+      <div id="bmiBox" class="bmi-box" style="display:none;"></div>
+      <button type="button" id="btnSaveProfile" class="btn small" onclick="appSaveProfile()">Сохранить профиль</button>
+    </div>
+  </div>
+  <div id="modalJournal" class="modal">
+    <div class="modal-body theme-journal">
+      <div class="modal-header"><h2 id="titleJournal">📓 История, вес и дневник</h2><button type="button" class="close-btn" onclick="closeModals()">✕</button></div>
+      <div class="grid-3" style="margin-bottom: 10px;">
+        <div class="stat-box"><div id="statCount" class="stat-val">0</div><div id="lblStatCount" class="stat-lbl">Всего</div></div>
+        <div class="stat-box"><div id="statTotal" class="stat-val">0ч</div><div id="lblStatTotal" class="stat-lbl">Сумма</div></div>
+        <div class="stat-box"><div id="statBest" class="stat-val">0ч</div><div id="lblStatBest" class="stat-lbl">Рекорд</div></div>
+      </div>
+      <div class="chart-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span id="lblChartTitle" style="font-size:12px; font-weight:700; color:#FBBF24;">📈 График динамики веса</span>
+          <span id="weightDeltaBadge" style="font-size:11px; font-weight:700; color:#34D399;"></span>
+        </div>
+        <div id="weightChartBox"></div>
+      </div>
+      <div class="grid-2" style="margin-bottom: 10px;">
+        <button type="button" id="btnExportTxt" class="btn small outline" onclick="exportData('txt')">📄 Экспорт TXT</button>
+        <button type="button" id="btnExportPdf" class="btn small outline" onclick="openLatestReport()">🖨️ Отчёт PDF</button>
+      </div>
+      <div style="background:rgba(15, 23, 42, 0.78); border:1px solid rgba(255,255,255,0.15); border-radius:12px; padding:10px; margin-bottom:10px; overflow:hidden;">
+        <strong id="lblPastFastTitle" style="font-size:12px; color:#34D399; display:block; margin-bottom:6px;">➕ Добавить прошедшее голодание:</strong>
+        <label id="lblPastStart" class="field-lbl">Начало (дата и время):</label>
+        <input type="datetime-local" id="pastFastStart" class="field" />
+        <label id="lblPastEnd" class="field-lbl">Окончание (дата и время):</label>
+        <input type="datetime-local" id="pastFastEnd" class="field" />
+        <button type="button" id="btnAddPastFast" class="btn small" onclick="appAddPastFast()">Добавить в историю</button>
+      </div>
+      <label id="lblEntryDate" class="field-lbl">Дата и время записи (можно выбрать прошлую):</label>
+      <input type="datetime-local" id="entryDateInput" class="field" />
+      <div class="row" style="margin-bottom: 10px;">
+        <input type="number" step="0.1" id="weightInput" class="field" placeholder="Вес (кг)" style="margin:0; flex:1;" />
+        <button type="button" id="btnWeightOk" class="btn small" style="width:auto; white-space:nowrap; flex-shrink:0; padding:10px 14px;" onclick="appAddWeight()">+ Вес</button>
+      </div>
+      <textarea id="journalInput" class="field" rows="3" placeholder="Подробная заметка о самочувствии, энергии, сне..."></textarea>
+      <button type="button" id="btnAddJournal" class="btn small" style="margin-bottom: 12px;" onclick="appAddJournal()">Сохранить заметку</button>
+      <div id="secHistory" style="font-size:12px; font-weight:700; color:var(--accent); margin-top:6px;">📜 История голоданий:</div>
+      <div id="historyList" style="margin-bottom: 10px;"></div>
+      <div id="secWeights" style="font-size:12px; font-weight:700; color:var(--accent);">⚖️ Динамика веса:</div>
+      <div id="weightList" style="margin-bottom: 10px;"></div>
+      <div id="secNotes" style="font-size:12px; font-weight:700; color:var(--accent);">📝 Записи дневника:</div>
+      <div id="journalList"></div>
+    </div>
+  </div>
+  <div id="modalSettings" class="modal">
+    <div class="modal-body theme-settings">
+      <div class="modal-header"><h2 id="titleSettings">⚙️ Настройки</h2><button type="button" class="close-btn" onclick="closeModals()">✕</button></div>
+      <label id="lblLang" class="field-lbl">Язык / Language:</label>
+      <select id="langSelect" class="field" onchange="appSave()"><option value="ru">Русский</option><option value="en">English</option></select>
+      <label id="lblGlass" class="field-lbl">Объем стакана (мл):</label>
+      <input type="number" id="glassSize" class="field" value="250" onchange="appSave()" />
+      <div class="grid-2" style="margin-bottom: 8px;">
+        <button type="button" id="btnBackupJson" class="btn small outline" onclick="exportBackupJson()">💾 Бэкап JSON</button>
+        <button type="button" id="btnRestoreJson" class="btn small outline" onclick="document.getElementById('importFile').click()">📂 Восстановить</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackupJson(event)" />
+      </div>
+      <div class="grid-2" style="margin-bottom: 10px;">
+        <button type="button" id="btnResetWater" class="btn small outline" onclick="appResetWater()">Сбросить воду</button>
+        <button type="button" id="btnResetAll" class="btn small stop" onclick="appResetAll()">Сбросить всё</button>
+      </div>
+      <div class="item-box">
+        <strong id="titleSupport" style="color:var(--accent); display:block; margin-bottom:4px;">❤️ Обратная связь и поддержка</strong>
+        <p id="descSupport" style="margin:0 0 8px 0; color:#CBD5E1; font-size:11.5px;">Есть идеи по улучшению или хотите отблагодарить разработчика? Выберите удобный способ:</p>
+        <div class="grid-2" style="margin-bottom: 8px;">
+          <a id="linkTg" href="https://t.me" target="_blank" class="btn small outline">✈️ Telegram</a>
+          <a id="linkMail" href="mailto:developer@://example.com" class="btn small outline">✉️ Email</a>
+        </div>
+        <div class="grid-2" style="margin-bottom: 8px;">
+          <a id="linkBoosty" href="https://boosty.to" target="_blank" class="btn small gold">⚡ Boosty</a>
+          <a id="linkCoffee" href="https://buymeacoffee.com" target="_blank" class="btn small gold">☕ Buy Me a Coffee</a>
+        </div>
+        <label id="lblDevCard" class="field-lbl">Банковская карта (для донатов):</label>
+        <div class="crypto-row"><span id="addrCard" class="crypto-addr">2200 0000 0000 0000</span><button type="button" class="btn small" style="width:auto; padding:5px 8px;" onclick="copyCrypto('addrCard')">📋</button></div>
+        <label id="lblDevBank" class="field-lbl">Банковский счёт / Реквизиты:</label>
+        <div class="crypto-row"><span id="addrBank" class="crypto-addr">40817810000000000000 (Банк)</span><button type="button" class="btn small" style="width:auto; padding:5px 8px;" onclick="copyCrypto('addrBank')">📋</button></div>
+        <label class="field-lbl">USDT (TRC20):</label>
+        <div class="crypto-row"><span id="addrUsdt" class="crypto-addr">TYourUSDTWalletAddressHere123456</span><button type="button" class="btn small" style="width:auto; padding:5px 8px;" onclick="copyCrypto('addrUsdt')">📋</button></div>
+        <label class="field-lbl">TON Wallet:</label>
+        <div class="crypto-row"><span id="addrTon" class="crypto-addr">UQYourTONWalletAddressHere123456</span><button type="button" class="btn small" style="width:auto; padding:5px 8px;" onclick="copyCrypto('addrTon')">📋</button></div>
+      </div>
+    </div>
+  </div>
+  <div id="modalReport" class="modal">
+    <div class="modal-body theme-report">
+      <div class="modal-header no-print">
+        <h2 id="titleReportModal">📊 Итоговый отчёт PDF</h2>
+        <div class="row" style="width:auto;">
+          <button type="button" id="btnPrintReport" class="btn small" style="width:auto; padding:7px 12px;" onclick="window.print()">🖨️ Сохранить PDF</button>
+          <button type="button" class="close-btn" onclick="closeModals()">✕</button>
+        </div>
+      </div>
+      <div id="reportSheetContent" class="report-sheet"></div>
+    </div>
+  </div>
+  <script>
+    const AUTHOR_LINKS = {
+      telegram: 'https://t.me',
+      email: 'mailto:твой_email@://example.com',
+      boosty: 'https://boosty.to',
+      coffee: 'https://buymeacoffee.com',
+      card: '2200 0000 0000 0000',
+      bank: '40817810000000000000 (Банк)',
+      usdt: 'TYourUSDTWalletAddressHere123456',
+      ton: 'UQYourTONWalletAddressHere123456'
+    };
+    const I18N = {
+      ru: {
+        scripture: '«Возверзи на Господа печаль твою и Той тя препирается»',
+        goal: 'Цель:', unitDays: 'дн.', unitHours: 'ч.',
+        start: 'Начать', stop: 'Завершить', editStart: '🕒 Старт', ready: 'Готов к старту',
+        goalInit: (v, u) => `🎯 Цель: ${v} ${u}`, remain: t => `⏳ Осталось: ${t}`, goalDone: '🎉 Цель достигнута!',
+        titleStart: '🕒 Время начала голодания', lblStartHint: 'Укажите дату и время начала:', btnSaveStart: 'Применить и запустить',
+        errFuture: 'Дата не может быть в будущем', tStartUpdated: 'Время старта обновлено! ⏱️',
+        autoWait: '⏳ Аутофагия через 16 ч.', autoLeft: h => `⏳ До аутофагии: ~${h} ч.`, autoOn: '🔥 Аутофагия активна!',
+        metaBurn: (kcal, fat) => `🔥 ~${kcal} ккал / ${fat} г жира`,
+        electroOk: '🧂 Электролиты: норма', electroWarn: '🧂 Нужны Na, K, Mg (>24ч)',
+        p1: 'Фаза 1 (0–4 ч): Усвоение пищи', p2: 'Фаза 2 (4–12 ч): Снижение инсулина', p3: 'Фаза 3 (12–16 ч): Истощение гликогена',
+        p4: 'Фаза 4 (16–24 ч): Старт аутофагии', p5: 'Фаза 5 (24–48 ч): Глубокий кетоз', p6: 'Фаза 6 (48–72 ч): Пик обновления',
+        p7: 'Фаза 7 (72+ ч): Иммунная перезагрузка',
+        waterLbl: (c, u) => `💧 Вода: <span id="waterCount">${c}</span> ${u}`, unitGlass: 'стак.', unitMl: 'мл',
+        addWater: '+ 1 стакан', share: '📤 Поделиться',
+        alert: '⚠️ <strong>Осторожно при подъеме:</strong> Возможен скачок давления. Вставайте медленно (посидите 10–15 сек).',
+        navRefeed: '🥗 Выход', navHelp: 'ℹ️ Справка', navJournal: '📓 Дневник', navProfile: '👤 Профиль', navSettings: '⚙️ Опции',
+        disc: '⚕️ Информационный инструмент (18+). Перед голоданием >24 ч. проконсультируйтесь с врачом.',
+        titleHelp: 'ℹ️ Справка: Фазы и активность',
+        helpHtml: `
+          <div style="font-size:12px; font-weight:700; color:#34D399; margin-bottom:4px;">🏃 Физическая активность по дням:</div>
+          <div class="item-box"><span class="act-tag">День 1 (0–24 ч)</span> <strong>Лёгкое кардио и мобильность:</strong> быстрая ходьба 30–45 мин, суставная разминка, спокойная йога. Помогает быстрее израсходовать гликоген и мягко войти в кетоз.</div>
+          <div class="item-box"><span class="act-tag">День 2 (24–48 ч)</span> <strong>Умеренная активность:</strong> прогулки на свежем воздухе 30–60 мин, лёгкая растяжка. Исключите тяжёлые силовые веса, кроссфит и спринты.</div>
+          <div class="item-box"><span class="act-tag">День 3+ (48–72+ ч)</span> <strong>Режим энергосбережения:</strong> спокойная неторопливая ходьба 20–30 мин, дыхательные практики и мягкий стретчинг. Избегайте резких наклонов и смены положения тела.</div>
+          <div style="font-size:12px; font-weight:700; color:var(--accent); margin:8px 0 4px 0;">🧬 Физиологические фазы голодания:</div>
+          <div class="item-box"><span class="phase-tag">0–4 ч</span> <strong>Анаболическая фаза:</strong> усвоение последнего приёма пищи, уровень глюкозы и инсулина повышен.</div>
+          <div class="item-box"><span class="phase-tag">4–12 ч</span> <strong>Падение инсулина:</strong> сахар возвращается к норме, поджелудочная железа отдыхает, расходуется гликоген печени.</div>
+          <div class="item-box"><span class="phase-tag">12–16 ч</span> <strong>Метаболический сдвиг:</strong> истощение гликогена, запуск липолиза (расщепления жиров) и выработка кетонов.</div>
+          <div class="item-box"><span class="phase-tag">16–24 ч</span> <strong>Запуск аутофагии:</strong> клетки перерабатывают повреждённые белки и старые органеллы в энергию.</div>
+          <div class="item-box"><span class="phase-tag">24–48 ч</span> <strong>Устойчивый кетоз и рост ГР:</strong> мозг работает на кетонах (ясность ума), гормон роста защищает мышцы.</div>
+          <div class="item-box"><span class="phase-tag">48–72 ч</span> <strong>Пик аутофагии:</strong> максимальное клеточное очищение и снижение воспалительных маркеров.</div>
+          <div class="item-box"><span class="phase-tag">72+ ч</span> <strong>Глубокое обновление:</strong> обновление иммунных клеток. <em>Требует врачебного контроля.</em></div>
+          <div class="item-box" style="color:#FECACA"><strong>🚨 Когда прекратить:</strong> сильное головокружение, предобморочное состояние, боль в груди или животе, спутанность сознания.</div>`,
+        titleRefeed: '🥗 Вход и выход из голодания',
+        refeedCalc: (gTxt, rMin, rMax) => `При цели <strong>${gTxt}</strong> рекомендуемый выход: <strong>${rMin}–${rMax} дн.</strong> (50–100% от срока голодания).`,
+        refeedHtml: `
+          <div class="item-box"><strong style="color:#34D399">📅 Плавная адаптация (за 3 месяца до длительного голодания):</strong><br>
+            • <em>Месяц 1 (Режим 12/12 без перекусов):</em> переход на чёткое 3-разовое питание с интервалом 4–5 часов; исключение ночной еды, сахара, выпечки и сладких напитков. Основа: цельные крупы, овощи, нежирный белок.<br>
+            • <em>Месяц 2 (Окно 16/8 и 18/6):</em> плавный переход на 2-разовое питание (пропуск позднего ужина или раннего завтрака) + практика 24-часового голодания на воде 1 раз в 2 недели.<br>
+            • <em>Месяц 3 (Метаболическая гибкость):</em> практика 36-часового голодания 1 раз в 2 недели с грамотным 1-дневным выходом — организм учится легко переключаться на кетоны перед многодневным циклом.</div>
+          <div class="item-box"><strong style="color:#FBBF24">🗓️ Финальный вход (за 2–3 дня до старта):</strong><br>
+            • <em>Режим:</em> 3–4 приёма пищи в день по 250–300 г, ужин за 4 ч до сна. Убрать: мясо, рыбу, молочное, кофе, алкоголь и мучное. Вода: по вашей норме в день.<br>
+            • <em>Вариант А (Гречневый):</em> рассыпчатая гречка на воде (150 г) + тушёные кабачки с зеленью (150 г).<br>
+            • <em>Вариант Б (Овсяный):</em> овсянка на воде без масла (150 г) + 1 запечённое яблоко или груша.<br>
+            • <em>Вариант В (Овощной):</em> рагу из цветной капусты, брокколи и моркови на пару (250 г) + 1 ч. л. оливкового масла + салат из свежей зелени.</div>
+          <div class="item-box"><strong style="color:var(--accent)">🥗 День 1 выхода (Запуск ЖКТ):</strong><br>
+            • <em>Режим:</em> 5–6 приёмов каждые 2–2.5 ч. Объём порции: <strong>150–200 мл</strong>.<br>
+            • <em>Вариант А (Овощной отвар 1:1):</em> отварить 1 морковь, стебель сельдерея и 1/2 кабачка в 1 л воды 25 мин без соли, процедить, разбавить кипячёной водой 1:1.<br>
+            • <em>Вариант Б (Слизистый овсяный отвар):</em> 2 ст. л. геркулеса варить в 500 мл воды 20 мин, процедить через сито.<br>
+            • <em>Вариант В (Рисовый или травяной отвар):</em> отвар бурого риса (1:10) или тёплый отвар ромашки/шиповника без сахара.</div>
+          <div class="item-box"><strong style="color:var(--accent)">🥗 День 2 выхода (Мягкая клетчатка):</strong><br>
+            • <em>Режим:</em> 4–5 приёмов каждые 3 ч. Объём порции: <strong>200–250 г</strong>.<br>
+            • <em>Вариант А (Крем-суп из кабачка):</em> 200 г кабачка и 50 г цветной капусты отварить 15 мин без соли, взбить блендером с 50 мл отвара.<br>
+            • <em>Вариант Б (Тыквенное или морковное пюре):</em> 200 г тыквы тушить на воде 20 мин, размять в пюре.<br>
+            • <em>Вариант В (Фруктово-кисломолочный):</em> запечённое яблоко или груша (150 г) без сахара, жидкая овсянка; на ночь — 150 мл биокефира 1% или натурального йогурта.</div>
+          <div class="item-box"><strong style="color:var(--accent)">🥗 День 3–4+ выхода (Белок и сложные углеводы):</strong><br>
+            • <em>Режим:</em> 3–4 приёма в день. Объём порции: <strong>250–300 г</strong>.<br>
+            • <em>Вариант А (Рыба с гречкой):</em> 120 г филе трески/минтая на пару 15 мин + 100 г гречки на воде + 1 ч. л. оливкового масла.<br>
+            • <em>Вариант Б (Индейка с овощами):</em> 100 г паровой грудки индейки + 150 г тушёной брокколи и цветной капусты.<br>
+            • <em>Вариант В (Белковый омлет):</em> паровой омлет из 2 яичных белков + салат из свежей зелени и огурца (без кожуры). Соль — минимально с 3-го дня.</div>`,
+        titleProfile: '👤 Персональный профиль', lblFirstName: 'Имя:', lblLastName: 'Фамилия:', lblEmail: 'Email:',
+        // ... прочие ключи русской локализации (Profile, Journal, Settings, PDF Report) ...
+        repSecSummary: '1. Сводка голодания', repStart: 'Начало цикла', repEnd: 'Окончание цикла', repFact: 'Фактически', repGoal: 'План (цель)', repPct: 'Выполнение', repBurn: 'Расход энергии / жира',
+        repSecPhases: '2. График пройденных метаболических фаз', repHoursShort: 'ч',
+        repSecWeight: '3. Динамика массы тела', repSecNotes: '4. Заметки за период', repNoNotes: 'Заметок за этот период нет'
+      },
+      en: {
+        scripture: '«Cast thy burden upon the Lord, and He shall sustain thee»',
+        goal: 'Goal:', unitDays: 'd', unitHours: 'h',
+        start: 'Start', stop: 'End Fast', editStart: '🕒 Start time', ready: 'Ready to start',
+        goalInit: (v, u) => `🎯 Goal: ${v} ${u}`, remain: t => `⏳ Left: ${t}`, goalDone: '🎉 Goal reached!',
+        titleStart: '🕒 Fasting Start Time', lblStartHint: 'Select start date and time:', btnSaveStart: 'Apply & Start',
+        errFuture: 'Cannot be in the future', tStartUpdated: 'Start time updated! ⏱️',
+        autoWait: '⏳ Autophagy in 16h', autoLeft: h => `⏳ Autophagy in: ~${h}h`, autoOn: '🔥 Autophagy active!',
+        metaBurn: (kcal, fat) => `🔥 ~${kcal} kcal / ${fat} g fat`,
+        electroOk: '🧂 Electrolytes: OK', electroWarn: '🧂 Need Na, K, Mg (>24h)',
+        p1: 'Phase 1 (0–4h): Digestion & Insulin', p2: 'Phase 2 (4–12h): Insulin Dropping', p3: 'Phase 3 (12–16h): Glycogen Depletion',
+        p4: 'Phase 4 (16–24h): Autophagy Begins', p5: 'Phase 5 (24–48h): Deep Ketosis', p6: 'Phase 6 (48–72h): Peak Renewal',
+        p7: 'Phase 7 (72h+): Immune Reset',
+        waterLbl: (c, u) => `💧 Water: <span id="waterCount">${c}</span> ${u}`, unitGlass: 'glasses', unitMl: 'ml',
+        addWater: '+ 1 glass', share: '📤 Share',
+        alert: '⚠️ <strong>Stand up carefully:</strong> Blood pressure may drop. Rise slowly (sit 10–15 sec).',
+        navRefeed: '🥗 Refeed', navHelp: 'ℹ️ Guide', navJournal: '📓 Log', navProfile: '👤 Profile', navSettings: '⚙️ Settings',
+        disc: '⚕️ Informational tool (18+). Consult a doctor before fasting >24h.',
+        titleHelp: 'ℹ️ Guide: Phases & Activity',
+        helpHtml: `
+          <div style="font-size:12px; font-weight:700; color:#34D399; margin-bottom:4px;">🏃 Physical Activity by Day:</div>
+          <div class="item-box"><span class="act-tag">Day 1 (0–24h)</span> <strong>Light Cardio & Mobility:</strong> brisk walking 30–45 min, joint mobility, gentle yoga. Helps deplete glycogen stores faster and ease into ketosis.</div>
+          <div class="item-box"><span class="act-tag">Day 2 (24–48h)</span> <strong>Moderate Movement:</strong> outdoor walks 30–60 min, light stretching. Avoid heavy weightlifting, HIIT, or sprints.</div>
+          <div class="item-box"><span class="act-tag">Day 3+ (48–72h+)</span> <strong>Energy Conservation:</strong> slow, relaxed walking 20–30 min, breathing exercises, and gentle stretching. Avoid sudden posture changes or heavy bending.</div>
+          <div style="font-size:12px; font-weight:700; color:var(--accent); margin:8px 0 4px 0;">🧬 Physiological Fasting Phases:</div>
+          <div class="item-box"><span class="phase-tag">0–4h</span> <strong>Anabolic Phase:</strong> digestion of the last meal; blood glucose and insulin levels are elevated.</div>
+          <div class="item-box"><span class="phase-tag">4–12h</span> <strong>Insulin Drop:</strong> blood sugar stabilizes, pancreas rests, and liver glycogen stores are used.</div>
+          <div class="item-box"><span class="phase-tag">12–16h</span> <strong>Metabolic Switch:</strong> glycogen runs low, triggering fat breakdown (lipolysis) and ketone production.</div>
+          <div class="item-box"><span class="phase-tag">16–24h</span> <strong>Autophagy Activation:</strong> cells recycle damaged proteins and old organelles for energy.</div>
+          <div class="item-box"><span class="phase-tag">24–48h</span> <strong>Deep Ketosis & HGH Rise:</strong> brain runs on ketones (clarity), Human Growth Hormone protects muscle.</div>
+          <div class="item-box"><span class="phase-tag">48–72h</span> <strong>Peak Autophagy:</strong> maximum cellular cleanup and reduced systemic inflammation.</div>
+          <div class="item-box"><span class="phase-tag">72h+</span> <strong>Deep Renewal:</strong> immune cell regeneration. <em>Requires medical supervision.</em></div>
+          <div class="item-box" style="color:#FECACA"><strong>🚨 Stop immediately if:</strong> severe dizziness, fainting, chest or abdominal pain, or confusion occurs.</div>`,
+        titleRefeed: '🥗 Fasting Prep & Refeed',
+        refeedCalc: (gTxt, rMin, rMax) => `For a <strong>${gTxt}</strong> fast, recommended refeed duration is <strong>${rMin}–${rMax} days</strong> (50–100% of fasting length).`,
+        refeedHtml: `
+          <div class="item-box"><strong style="color:#34D399">📅 3-Month Gradual Adaptation Plan:</strong><br>
+            • <em>Month 1 (12/12 Schedule, No Snacks):</em> establish 3 structured meals spaced 4–5 hours apart; eliminate late-night eating, sugar, pastries, and sugary drinks. Focus on whole grains, veggies, and lean protein.<br>
+            • <em>Month 2 (16/8 & 18/6 Windows):</em> smoothly transition to 2 meals/day (skipping late dinner or early breakfast) + practice a 24-hour water fast once every 2 weeks.<br>
+            • <em>Month 3 (Metabolic Flexibility):</em> practice a 36-hour fast once every 2 weeks with a proper 1-day refeed so your body switches to ketones effortlessly before longer fasts.</div>
+          <div class="item-box"><strong style="color:#FBBF24">🗓️ Final Prep (2–3 days before start):</strong><br>
+            • <em>Schedule:</em> 3–4 meals/day (250–300 g each), finish 4h before sleep. Eliminate: meat, fish, dairy, coffee, alcohol, and flour. Water: follow your daily target.<br>
+            • <em>Option A (Buckwheat):</em> water-cooked buckwheat (150 g) + steamed zucchini with fresh herbs (150 g).<br>
+            • <em>Option B (Oatmeal):</em> plain water-cooked oatmeal (150 g) + 1 baked apple or pear.<br>
+            • <em>Option C (Steamed Veggies):</em> steamed cauliflower, broccoli, and carrot medley (250 g) + 1 tsp olive oil + fresh greens salad.</div>
+          <div class="item-box"><strong style="color:var(--accent)">🥗 Refeed Day 1 (Digestive Wake-up):</strong><br>
+            • <em>Schedule:</em> 5–6 intakes every 2–2.5h. Portion size: <strong>150–200 ml</strong>.<br>
+            • <em>Option A (1:1 Veggie Broth):</em> boil 1 carrot, 1 celery stalk, and 1/2 zucchini in 1 L unsalted water for 25 min, strain, dilute 1:1 with boiled water.<br>
+            • <em>Option B (Oat Water):</em> simmer 2 tbsp rolled oats in 500 ml water for 20 min, strain through a fine sieve.<br>
+            • <em>Option C (Rice or Herbal Broth):</em> brown rice water (1:10) or warm unsweetened chamomile/rosehip tea.</div>
+          <div class="item-box"><strong style="color:var(--accent)">🥗 Refeed Day 2 (Soft Fiber):</strong><br>
+            • <em>Schedule:</em> 4–5 meals every 3h. Portion size: <strong>200–250 g</strong>.<br>
+            • <em>Option A (Zucchini Cream Soup):</em> boil 200 g zucchini & 50 g cauliflower for 15 min without salt, blend with 50 ml broth.<br>
+            • <em>Option B (Pumpkin or Carrot Puree):</em> simmer 200 g pumpkin in water for 20 min and mash smooth.<br>
+            • <em>Option C (Fruit & Probiotic):</em> 1 baked apple or pear (150 g) with no sugar, watery oatmeal; 150 ml low-fat kefir or plain yogurt at night.</div>
+          <div class="item-box"><strong style="color:var(--accent)">🥗 Refeed Day 3–4+ (Protein & Complex Carbs):</strong><br>
+            • <em>Schedule:</em> 3–4 meals/day. Portion size: <strong>250–300 g</strong>.<br>
+            • <em>Option A (Steamed Fish & Buckwheat):</em> steam 120 g cod/pollock fillet 15 min + 100 g buckwheat + 1 tsp olive oil.<br>
+            • <em>Option B (Turkey & Veggies):</em> 100 g steamed turkey breast + 150 g steamed broccoli and cauliflower.<br>
+            • <em>Option C (Egg White Omelet):</em> steamed omelet from 2 egg whites + peeled cucumber and fresh greens. Minimal salt from Day 3.</div>`,
+        titleProfile: '👤 Personal Profile', lblFirstName: 'First Name:', lblLastName: 'Last Name:', lblEmail: 'Email:',
+        lblGender: 'Gender:', optMale: 'Male', optFemale: 'Female', lblAge: 'Age:', lblHeight: 'Height (cm):', lblProfWeight: 'Weight (kg):',
+        lblProfCard: 'Bank Card Number (number only):', lblProfBank: 'Bank Account / Wire Details:',
+        lblCardSafeHint: '🔒 Enter card/account number for transfers only. Never store expiry date or CVV.',
+        btnSaveProfile: 'Save Profile', tProfSaved: 'Profile saved! ✅',
+        bmiInfo: (v, cat, wNorm) => `BMI: <strong>${v}</strong> (${cat})<br>💧 Daily water target: <strong>${wNorm} ml</strong> (30 ml/kg)`,
+        bmiLow: 'underweight — fasting not recommended', bmiNorm: 'normal', bmiOver: 'overweight', bmiObese: 'obesity',
+        titleJournal: '📓 History, Weight & Log', lblStatCount: 'Fasts', lblStatTotal: 'Total', lblStatBest: 'Best',
+        lblChartTitle: '📈 Weight Progress Chart', chartEmpty: 'Add at least 2 weight entries to display the chart',
+        btnExportTxt: '📄 Export TXT', btnExportPdf: '🖨️ PDF Report',
+        lblPastFastTitle: '➕ Log Past Fast:', lblPastStart: 'Start (date & time):', lblPastEnd: 'End (date & time):',
+        btnAddPastFast: 'Add to History', errPastRange: 'End time must be after start and not in future', tPastAdded: 'Past fast added to history! 📜',
+        lblEntryDate: 'Entry date & time (past dates allowed):',
+        phWeight: 'Weight (kg)', btnWeightOk: '+ Weight', phNote: 'Detailed note on well-being, energy, sleep...', addNote: 'Save Note', kg: 'kg',
+        secHistory: '📜 Fasting History:', secWeights: '⚖️ Weight Log:', secNotes: '📝 Journal Entries:', emptyList: 'No entries yet',
+        titleSettings: '⚙️ Settings', lblGlass: 'Glass (ml):', resetWater: 'Reset water', resetAll: 'Reset all',
+        btnBackupJson: '💾 Backup JSON', btnRestoreJson: '📂 Restore', tBackupDone: 'Backup file downloaded! 💾', tRestoreDone: 'Data restored! ✅', tRestoreErr: 'Invalid backup file',
+        titleSupport: '❤️ Feedback & Support', descSupport: 'Have ideas to improve the app or want to support the developer? Choose an option below:',
+        lblDevCard: 'Bank Card (Donations):', lblDevBank: 'Bank Account / Wire Details:',
+        tStart: 'Started! 💪', tStop: 'Fast saved to history! 📜', tWater: '+1 glass 💧', tWaterReset: 'Reset', tCopied: 'Copied to clipboard!',
+        cStop: 'End current fast and save to history?', cReset: 'Delete all data?', cDeleteItem: 'Delete this entry?', dayChar: 'd', hrChar: 'h',
+        shareTxt: (t, r, ml, norm) => `Autophagy Healing: ${t} (${r}). Water: ${ml}/${norm} ml 💧`,
+        titleReportModal: '📊 Summary PDF Report', btnPrintReport: '🖨️ Save PDF',
+        repSubtitle: 'Personal Physiological Fasting & Autophagy Report',
+        repGenerated: 'Generated on', repUserAnon: 'User (profile not filled)',
+        repGenderM: 'Male', repGenderF: 'Female', repAgeUnit: 'y.o.',
+        repSecSummary: '1. Fasting Session Summary', repStart: 'Start Time', repEnd: 'End Time', repFact: 'Actual Duration', repGoal: 'Target Plan', repPct: 'Completion', repBurn: 'Est. Energy / Fat Burned',
+        repSecPhases: '2. Metabolic Phases Timeline', repHoursShort: 'h',
+        repSecWeight: '3. Body Weight Dynamics', repSecNotes: '4. Session Journal Notes', repNoNotes: 'No notes recorded during this session'
+      }
+    };
+    let state = {
+      lang: 'ru', isRunning: false, startTime: null,
+      goalValue: 3, goalUnit: 'days', autoReportShown: false,
+      water: 0, waterDate: '', glassMl: 250,
+      weights: [], journals: [], history: [],
+      profile: { firstName: '', lastName: '', email: '', gender: 'male', age: '', height: '', weight: '', card: '', bank: '' }
+    };
+    let timerInterval = null;
+    const t = () => I18N[state.lang] || I18N.ru;
+    const pad = n => String(n).padStart(2, '0');
+    const fmtDur = (sec, dChar) => `${Math.floor(sec / 86400)}${dChar} ${pad(Math.floor((sec % 86400) / 3600))}:${pad(Math.floor((sec % 3600) / 60))}:${pad(sec % 60)}`;
+    const toLocalIso = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    const fmtEntryTs = ts => { const d = new Date(ts); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+    const getTodayKey = () => new Date().toISOString().slice(0, 10);
+    const CIRC = 2 * Math.PI * 88;
+
+    function getGoalSec() {
+      const val = Math.max(1, parseInt(state.goalValue) || 3);
+      return state.goalUnit === 'hours' ? val * 3600 : val * 86400;
+    }
+    function getGoalLabel() {
+      const L = t();
+      return `${state.goalValue} ${state.goalUnit === 'hours' ? L.unitHours : L.unitDays}`;
+    }
+    function appChangeGoalUnit() {
+      const unitEl = document.getElementById('goalUnit');
+      const valEl = document.getElementById('goalValue');
+      const curVal = parseInt(valEl.value) || 3;
+      if (unitEl.value === 'hours' && state.goalUnit === 'days') {
+        valEl.value = Math.min(720, curVal * 24);
+      } else if (unitEl.value === 'days' && state.goalUnit === 'hours') {
+        valEl.value = Math.max(1, Math.round(curVal / 24));
+      }
+      state.goalUnit = unitEl.value;
+      appSave();
+    }
+    function getWaterTarget() {
+      const w = parseFloat((state.profile && state.profile.weight) || 0);
+      return (w >= 30 && w <= 250) ? Math.min(3500, Math.max(1500, Math.round((w * 30) / 50) * 50)) : 2000;
+    }
+    function calcBurn(durSec) {
+      const w = parseFloat((state.profile && state.profile.weight) || 70) || 70;
+      const kcal = Math.round((durSec / 3600) * w * 0.95);
+      const fatG = Math.round(kcal / 7.7);
+      return { kcal, fatG };
+    }
+    function checkWaterDayReset() {
+      const today = getTodayKey();
+      if (state.waterDate && state.waterDate !== today) {
+        state.water = 0;
+      }
+      state.waterDate = today;
+    }
+    (function drawDialTicks() {
+      const g = document.getElementById('dialTicks'); let html = '';
+      for (let i = 0; i < 12; i++) {
+        const a = (i * Math.PI) / 6, m = i % 3 === 0, r1 = m ? 73 : 76, r2 = 82;
+        html += `<line x1="${(100 + Math.cos(a) * r1).toFixed(1)}" y1="${(100 + Math.sin(a) * r1).toFixed(1)}" x2="${(100 + Math.cos(a) * r2).toFixed(1)}" y2="${(100 + Math.sin(a) * r2).toFixed(1)}" stroke="${m ? '#F8FAFC' : '#64748B'}" stroke-width="${m ? 3 : 1.8}" stroke-linecap="round" />`;
+      }
+      g.innerHTML = html;
+    })();
+    function applyLang() {
+      const L = t(); document.documentElement.lang = state.lang;
+      const map = {
+        scriptureBar: L.scripture, lblGoal: L.goal, optUnitDays: L.unitDays, optUnitHours: L.unitHours,
+        btnEditStart: L.editStart, titleStart: L.titleStart, lblStartHint: L.lblStartHint, btnSaveStart: L.btnSaveStart,
+        btnAddWater: L.addWater, btnShare: L.share, navRefeed: L.navRefeed, navHelp: L.navHelp,
+        navJournal: L.navJournal, navProfile: L.navProfile, navSettings: L.navSettings, lblDisclaimer: L.disc,
+        titleHelp: L.titleHelp, titleRefeed: L.titleRefeed, titleProfile: L.titleProfile,
+        lblFirstName: L.lblFirstName, lblLastName: L.lblLastName, lblEmail: L.lblEmail, lblGender: L.lblGender,
+        optMale: L.optMale, optFemale: L.optFemale, lblAge: L.lblAge, lblHeight: L.lblHeight, lblProfWeight: L.lblProfWeight,
+        lblProfCard: L.lblProfCard, lblProfBank: L.lblProfBank, lblCardSafeHint: L.lblCardSafeHint, btnSaveProfile: L.btnSaveProfile,
+        titleJournal: L.titleJournal, lblStatCount: L.lblStatCount, lblStatTotal: L.lblStatTotal, lblStatBest: L.lblStatBest,
+        lblChartTitle: L.lblChartTitle, btnExportTxt: L.btnExportTxt, btnExportPdf: L.btnExportPdf,
+        lblPastFastTitle: L.lblPastFastTitle, lblPastStart: L.lblPastStart, lblPastEnd: L.lblPastEnd, btnAddPastFast: L.btnAddPastFast,
+        lblEntryDate: L.lblEntryDate, btnWeightOk: L.btnWeightOk, btnAddJournal: L.addNote,
+        secHistory: L.secHistory, secWeights: L.secWeights, secNotes: L.secNotes,
+        titleSettings: L.titleSettings, lblGlass: L.lblGlass, btnResetWater: L.resetWater, btnResetAll: L.resetAll,
+        btnBackupJson: L.btnBackupJson, btnRestoreJson: L.btnRestoreJson,
+        titleSupport: L.titleSupport, descSupport: L.descSupport, lblDevCard: L.lblDevCard, lblDevBank: L.lblDevBank,
+        titleReportModal: L.titleReportModal, btnPrintReport: L.btnPrintReport
+      };
+      Object.keys(map).forEach(k => { const el = document.getElementById(k); if (el) el.innerText = map[k]; });
+      document.getElementById('lblAlert').innerHTML = L.alert;
+      document.getElementById('helpContent').innerHTML = L.helpHtml;
+      document.getElementById('refeedContent').innerHTML = L.refeedHtml;
+      const gDays = getGoalSec() / 86400;
+      const rMin = Math.max(1, Math.ceil(gDays * 0.5)), rMax = Math.max(1, Math.ceil(gDays));
+      document.getElementById('refeedCalcBox').innerHTML = L.refeedCalc(getGoalLabel(), rMin, rMax);
+      document.getElementById('weightInput').placeholder = L.phWeight;
+      document.getElementById('journalInput').placeholder = L.phNote;
+      updateBmiPreview();
+    }
+    function loadProfileUI() {
+      const p = state.profile || {};
+      ['firstName', 'lastName', 'email', 'age', 'height', 'weight', 'card', 'bank'].forEach(f => {
+        document.getElementById('prof' + f[0].toUpperCase() + f.slice(1)).value = p[f] || '';
+      });
+      document.getElementById('profGender').value = p.gender || 'male';
+      document.getElementById('linkTg').href = AUTHOR_LINKS.telegram; document.getElementById('linkMail').href = AUTHOR_LINKS.email;
+      document.getElementById('linkBoosty').href = AUTHOR_LINKS.boosty; document.getElementById('linkCoffee').href = AUTHOR_LINKS.coffee;
+      document.getElementById('addrCard').innerText = AUTHOR_LINKS.card; document.getElementById('addrBank').innerText = AUTHOR_LINKS.bank;
+      document.getElementById('addrUsdt').innerText = AUTHOR_LINKS.usdt; document.getElementById('addrTon').innerText = AUTHOR_LINKS.ton;
+      updateBmiPreview();
+    }
+    function updateBmiPreview() {
+      const L = t(), h = parseFloat(document.getElementById('profHeight').value), w = parseFloat(document.getElementById('profWeight').value), box = document.getElementById('bmiBox');
+      if (h > 80 && w > 25) {
+        const bmi = (w / ((h / 100) ** 2)).toFixed(1), wNorm = Math.min(3500, Math.max(1500, Math.round((w * 30) / 50) * 50));
+        box.innerHTML = L.bmiInfo(bmi, bmi < 18.5 ? L.bmiLow : bmi < 25 ? L.bmiNorm : bmi < 30 ? L.bmiOver : L.bmiObese, wNorm);
+        box.style.display = 'block';
+      } else box.style.display = 'none';
+    }
+    function appSaveProfile() {
+      const prevW = state.profile.weight;
+      state.profile = {
+        firstName: document.getElementById('profFirstName').value.trim(),
+        lastName: document.getElementById('profLastName').value.trim(),
+        email: document.getElementById('profEmail').value.trim(),
+        gender: document.getElementById('profGender').value,
+        age: document.getElementById('profAge').value,
+        height: document.getElementById('profHeight').value,
+        weight: document.getElementById('profWeight').value,
+        card: document.getElementById('profCard').value.trim(),
+        bank: document.getElementById('profBank').value.trim()
+      };
+      const newW = parseFloat(state.profile.weight);
+      if (newW && state.profile.weight !== prevW) state.weights.unshift({ ts: Date.now(), date: fmtEntryTs(Date.now()), val: newW });
+      appSave(); closeModals(); showToast(t().tProfSaved);
+    }
+    function appLoad() {
+      const saved = localStorage.getItem('fastingApp_v1');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed.goalDays && !parsed.goalValue) { parsed.goalValue = parsed.goalDays; parsed.goalUnit = 'days'; }
+          state = Object.assign(state, parsed);
+        } catch (e) {}
+      }
+      if (!Array.isArray(state.history)) state.history = [];
+      checkWaterDayReset();
+      document.getElementById('langSelect').value = state.lang;
+      document.getElementById('goalValue').value = state.goalValue || 3;
+      document.getElementById('goalUnit').value = state.goalUnit || 'days';
+      document.getElementById('glassSize').value = state.glassMl;
+      loadProfileUI(); applyLang(); updateWaterUI(); renderLists();
+      if (state.isRunning && state.startTime) startTimerLoop();
+      updateTimerUI();
+    }
+    function appSave() {
+      state.lang = document.getElementById('langSelect').value || 'ru';
+      state.goalValue = Math.max(1, parseInt(document.getElementById('goalValue').value) || 3);
+      state.goalUnit = document.getElementById('goalUnit').value || 'days';
+      state.glassMl = parseInt(document.getElementById('glassSize').value) || 250;
+      localStorage.setItem('fastingApp_v1', JSON.stringify(state));
+      applyLang(); updateWaterUI(); updateTimerUI(); renderLists();
+    }
+    function showToast(msg) { const el = document.getElementById('toast'); el.innerText = msg; el.style.display = 'block'; setTimeout(() => el.style.display = 'none', 2500); }
+    function copyCrypto(elId) { navigator.clipboard.writeText(document.getElementById(elId).innerText); showToast(t().tCopied); }
+    function openStartModal() { const b = (state.isRunning && state.startTime) ? new Date(state.startTime) : new Date(); document.getElementById('customStartInput').value = toLocalIso(b); openModal('modalStart'); }
+    function openJournalModal() { const nowIso = toLocalIso(new Date()); document.getElementById('entryDateInput').value = nowIso; document.getElementById('pastFastStart').value = nowIso; document.getElementById('pastFastEnd').value = nowIso; renderLists(); openModal('modalJournal'); }
+    function appAddPastFast() {
+      const L = t(), sVal = document.getElementById('pastFastStart').value, eVal = document.getElementById('pastFastEnd').value;
+      if (!sVal || !eVal) return;
+      const startTs = new Date(sVal).getTime(), endTs = new Date(eVal).getTime();
+      if (endTs <= startTs || endTs > Date.now()) { showToast(L.errPastRange); return; }
+      const durSec = Math.floor((endTs - startTs) / 1000);
+      state.history.push({ startTs, endTs, durSec, goalSec: durSec, goalLabel: `${Math.round(durSec / 3600)} ${L.unitHours}` });
+      state.history.sort((a, b) => (b.startTs || 0) - (a.startTs || 0));
+      appSave(); showToast(L.tPastAdded);
+    }
+    function appSaveCustomStart() {
+      const L = t(), v = document.getElementById('customStartInput').value;
+      if (!v) return;
+      const ts = new Date(v).getTime();
+      if (ts > Date.now()) { showToast(L.errFuture); return; }
+      state.startTime = ts; state.isRunning = true; state.autoReportShown = false;
+      startTimerLoop(); appSave(); closeModals(); showToast(L.tStartUpdated);
+    }
+    function appToggle() {
+      const L = t();
+      if (!state.isRunning) {
+        state.isRunning = true; state.startTime = Date.now(); state.autoReportShown = false;
+        startTimerLoop(); showToast(L.tStart); appSave();
+      } else if (confirm(L.cStop)) {
+        const endTs = Date.now(), durSec = Math.floor(Math.max(0, endTs - state.startTime) / 1000);
+        const sessionObj = { startTs: state.startTime, endTs, durSec, goalSec: getGoalSec(), goalLabel: getGoalLabel() };
+        if (durSec >= 60) state.history.unshift(sessionObj);
+        state.isRunning = false; state.startTime = null; state.autoReportShown = false;
+        clearInterval(timerInterval); showToast(L.tStop); appSave();
+        openFastReport(sessionObj);
+      }
+    }
+    function startTimerLoop() { clearInterval(timerInterval); timerInterval = setInterval(updateTimerUI, 1000); }
+    function updateTimerUI() {
+      const L = t(), btn = document.getElementById('toggleBtn'), timerText = document.getElementById('timerText'), remainText = document.getElementById('remainText'), phaseText = document.getElementById('phaseText'), badge = document.getElementById('autophagyBadge'), prog = document.getElementById('dialProgress');
+      const metaBurnEl = document.getElementById('metaBurn'), metaElectroEl = document.getElementById('metaElectro');
+      if (!state.isRunning || !state.startTime) {
+        btn.innerText = L.start; btn.classList.remove('stop');
+        timerText.innerText = `0${L.dayChar} 00:00:00`;
+        remainText.innerText = L.goalInit(state.goalValue, state.goalUnit === 'hours' ? L.unitHours : L.unitDays);
+        remainText.classList.remove('done'); phaseText.innerText = L.ready;
+        badge.innerText = L.autoWait; badge.classList.remove('active');
+        prog.style.strokeDashoffset = CIRC;
+        metaBurnEl.innerHTML = L.metaBurn(0, 0);
+        metaElectroEl.innerText = L.electroOk;
+        return;
+      }
+      btn.innerText = L.stop; btn.classList.add('stop');
+      const totalSec = Math.floor(Math.max(0, Date.now() - state.startTime) / 1000), goalSec = getGoalSec(), remSec = goalSec - totalSec;
+      prog.style.strokeDashoffset = (CIRC * (1 - Math.min(1, totalSec / goalSec))).toFixed(2);
+      prog.style.stroke = remSec <= 0 ? '#10B981' : '#38BDF8';
+      timerText.innerText = fmtDur(totalSec, L.dayChar);
+      if (remSec > 0) { remainText.innerText = L.remain(fmtDur(remSec, L.dayChar)); remainText.classList.remove('done'); }
+      else {
+        remainText.innerText = L.goalDone; remainText.classList.add('done');
+        if (!state.autoReportShown) {
+          state.autoReportShown = true;
+          localStorage.setItem('fastingApp_v1', JSON.stringify(state));
+          openFastReport({ startTs: state.startTime, endTs: Date.now(), durSec: totalSec, goalSec, goalLabel: getGoalLabel() });
+        }
+      }
+      const h = totalSec / 3600;
+      phaseText.innerText = h < 4 ? L.p1 : h < 12 ? L.p2 : h < 16 ? L.p3 : h < 24 ? L.p4 : h < 48 ? L.p5 : h < 72 ? L.p6 : L.p7;
+      if (h >= 16) { badge.innerText = L.autoOn; badge.classList.add('active'); }
+      else { badge.innerText = L.autoLeft(Math.ceil(16 - h)); badge.classList.remove('active'); }
+      const burn = calcBurn(totalSec);
+      metaBurnEl.innerHTML = L.metaBurn(burn.kcal, burn.fatG);
+      metaElectroEl.innerText = h >= 24 ? L.electroWarn : L.electroOk;
+      metaElectroEl.style.color = h >= 24 ? '#FBBF24' : '#CBD5E1';
+    }
+    function appWater() { checkWaterDayReset(); state.water++; appSave(); showToast(t().tWater); }
+    function appResetWater() { state.water = 0; state.waterDate = getTodayKey(); appSave(); showToast(t().tWaterReset); }
+    function updateWaterUI() { checkWaterDayReset(); const L = t(); document.getElementById('lblWaterTitle').innerHTML = L.waterLbl(state.water, L.unitGlass); document.getElementById('waterMl').innerText = `${state.water * state.glassMl} / ${getWaterTarget()} ${L.unitMl}`; }
+    function appShare() { const L = t(), txt = L.shareTxt(document.getElementById('timerText').innerText, document.getElementById('remainText').innerText, state.water * state.glassMl, getWaterTarget()); if (navigator.share) navigator.share({ title: 'Autophagy Healing', text: txt }).catch(() => {}); else { navigator.clipboard.writeText(txt); showToast(L.tCopied); } }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); }
+    function getSelectedEntryTs() { const v = document.getElementById('entryDateInput').value; return v ? new Date(v).getTime() : Date.now(); }
+    function appAddWeight() { const inp = document.getElementById('weightInput'), val = parseFloat(inp.value); if (!val) return; const ts = getSelectedEntryTs(); state.weights.push({ ts, date: fmtEntryTs(ts), val }); state.weights.sort((a, b) => (b.ts || 0) - (a.ts || 0)); state.profile.weight = String(state.weights[0].val); document.getElementById('profWeight').value = state.weights[0].val; inp.value = ''; appSave(); }
+    function appAddJournal() { const inp = document.getElementById('journalInput'), val = inp.value.trim(); if (!val) return; const ts = getSelectedEntryTs(); state.journals.push({ ts, date: fmtEntryTs(ts), val }); state.journals.sort((a, b) => (b.ts || 0) - (a.ts || 0)); inp.value = ''; appSave(); }
+    function deleteItem(type, idx) { if (!confirm(t().cDeleteItem)) return; state[type].splice(idx, 1); appSave(); }
+    function buildWeightSvg(pts, isLight) {
+      const L = t();
+      if (!pts || pts.length < 2) return `<div style="font-size:11px; color:${isLight ? '#64748B' : '#94A3B8'}; text-align:center; padding:12px 0;">${L.chartEmpty}</div>`;
+      const vals = pts.map(p => p.val), minV = Math.min(...vals), maxV = Math.max(...vals), span = (maxV - minV) || 1, W = 320, H = 105, px = 24, py = 20;
+      const step = pts.length > 8 ? Math.ceil(pts.length / 6) : 1;
+      const coords = pts.map((p, i) => ({ x: px + (i * (W - px * 2)) / (pts.length - 1), y: H - py - ((p.val - minV) / span) * (H - py * 2), v: p.val, d: (p.date || '').slice(0, 5), show: i === 0 || i === pts.length - 1 || i % step === 0 }));
+      const line = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' '), area = `${coords[0].x.toFixed(1)},${H - 14} ${line} ${coords[coords.length - 1].x.toFixed(1)},${H - 14}`;
+      const strokeCol = isLight ? '#0284C7' : '#FBBF24', fillCol = isLight ? 'rgba(2,132,199,0.14)' : 'rgba(251,191,36,0.16)', txtCol = isLight ? '#0F172A' : '#F8FAFC', subCol = isLight ? '#64748B' : '#94A3B8';
+      const dots = coords.map(c => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.2" fill="${strokeCol}" />${c.show ? `<text x="${c.x.toFixed(1)}" y="${(c.y - 6).toFixed(1)}" fill="${txtCol}" font-size="8.5" font-weight="700" text-anchor="middle">${c.v}</text><text x="${c.x.toFixed(1)}" y="${H - 2}" fill="${subCol}" font-size="7.5" text-anchor="middle">${c.d}</text>` : ''}`).join('');
+      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:105px; display:block;"><polygon points="${area}" fill="${fillCol}" /><polyline points="${line}" fill="none" stroke="${strokeCol}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />${dots}</svg>`;
+    }
+    function renderWeightChart() {
+      const L = t(), box = document.getElementById('weightChartBox'), delta = document.getElementById('weightDeltaBadge'), pts = [...(state.weights || [])].reverse().slice(-15);
+      if (pts.length < 2) { delta.innerText = ''; box.innerHTML = buildWeightSvg(pts, false); return; }
+      const diff = (pts[pts.length - 1].val - pts[0].val).toFixed(1);
+      delta.innerText = (diff > 0 ? '+' : '') + diff + ' ' + L.kg; delta.style.color = diff <= 0 ? '#34D399' : '#FBBF24';
+      box.innerHTML = buildWeightSvg(pts, false);
+    }
+    function renderLists() {
+      const L = t(), hist = state.history || []; renderWeightChart();
+      document.getElementById('statCount').innerText = hist.length;
+      document.getElementById('statTotal').innerText = `${Math.round(hist.reduce((s, x) => s + (x.durSec || 0), 0) / 3600)}${L.hrChar}`;
+      document.getElementById('statBest').innerText = `${Math.round(hist.reduce((m, x) => Math.max(m, x.durSec || 0), 0) / 3600)}${L.hrChar}`;
+      document.getElementById('historyList').innerHTML = hist.length ? hist.map((h, i) => `<div class="item-box item-flex"><div>${h.durSec >= (h.goalSec || (h.goalDays || 1) * 86400) ? '✅' : '⏱️'} <strong>${fmtEntryTs(h.startTs)}</strong> → ${fmtDur(h.durSec, L.dayChar)}</div><div class="row" style="width:auto; gap:4px;"><button type="button" class="btn icon-pdf" onclick="openFastReportByIdx(${i})">📄 PDF</button><button type="button" class="btn icon-del" onclick="deleteItem('history',${i})">🗑️</button></div></div>`).join('') : `<div class="item-box" style="color:var(--muted)">${L.emptyList}</div>`;
+      document.getElementById('weightList').innerHTML = state.weights.length ? state.weights.map((w, i) => `<div class="item-box item-flex"><div><strong>${w.date}:</strong> ${w.val} ${L.kg}</div><button type="button" class="btn icon-del" onclick="deleteItem('weights',${i})">🗑️</button></div>`).join('') : `<div class="item-box" style="color:var(--muted)">${L.emptyList}</div>`;
+      document.getElementById('journalList').innerHTML = state.journals.length ? state.journals.map((j, i) => `<div class="item-box item-flex"><div><strong>[${j.date}]</strong><br>${j.val.replace(/\n/g, '<br>')}</div><button type="button" class="btn icon-del" onclick="deleteItem('journals',${i})">🗑️</button></div>`).join('') : `<div class="item-box" style="color:var(--muted)">${L.emptyList}</div>`;
+    }
+    function openLatestReport() {
+      if (state.isRunning && state.startTime) {
+        const now = Date.now(), durSec = Math.floor(Math.max(0, now - state.startTime) / 1000);
+        openFastReport({ startTs: state.startTime, endTs: now, durSec, goalSec: getGoalSec(), goalLabel: getGoalLabel() });
+      } else if (state.history && state.history.length) {
+        openFastReport(state.history[0]);
+      } else {
+        openFastReport({ startTs: Date.now(), endTs: Date.now(), durSec: 0, goalSec: getGoalSec(), goalLabel: getGoalLabel() });
+      }
+    }
+    function openFastReportByIdx(idx) {
+      if (state.history && state.history[idx]) openFastReport(state.history[idx]);
+    }
+    function getAppIconSvg() {
+      return `<svg width="54" height="54" viewBox="0 0 180 180" style="flex-shrink:0; border-radius:12px;">
+        <rect width="180" height="180" rx="34" fill="#0F172A"/>
+        <circle cx="90" cy="90" r="76" fill="#1E293B" stroke="#38BDF8" stroke-width="6"/>
+        <line x1="90" y1="90" x2="90" y2="44" stroke="rgba(148,163,184,0.4)" stroke-width="5" stroke-linecap="round"/>
+        <line x1="90" y1="90" x2="126" y2="90" stroke="rgba(148,163,184,0.4)" stroke-width="4" stroke-linecap="round"/>
+        <text x="90" y="81" fill="#EF4444" font-size="14" font-weight="900" font-family="sans-serif" text-anchor="middle">AUTOPHAGY</text>
+        <text x="90" y="99" fill="#EF4444" font-size="14" font-weight="900" font-family="sans-serif" text-anchor="middle">HEALING</text>
+      </svg>`;
+    }
+    function buildPhasesBarSvg(totalH) {
+      const L = t();
+      const phases = [
+        { name: '0–4', start: 0, end: 4, col: '#94A3B8' },
+        { name: '4–12', start: 4, end: 12, col: '#38BDF8' },
+        { name: '12–16', start: 12, end: 16, col: '#818CF8' },
+        { name: '16–24', start: 16, end: 24, col: '#10B981' },
+        { name: '24–48', start: 24, end: 48, col: '#F59E0B' },
+        { name: '48–72+', start: 48, end: Math.max(72, totalH), col: '#EF4444' }
+      ];
+      const maxScale = Math.max(24, totalH);
+      let bars = '';
+      phases.forEach((ph, idx) => {
+        const spent = Math.max(0, Math.min(totalH, ph.end) - ph.start);
+        const pct = Math.min(100, (spent / maxScale) * 100);
+        const y = idx * 22;
+        bars += `<text x="0" y="${y + 12}" fill="#334155" font-size="9.5" font-weight="700">${ph.name}${L.repHoursShort}</text>
+                 <rect x="46" y="${y + 3}" width="210" height="12" rx="4" fill="#E2E8F0"/>
+                 <rect x="46" y="${y + 3}" width="${(2.1 * pct).toFixed(1)}" height="12" rx="4" fill="${ph.col}"/>
+                 <text x="262" y="${y + 12}" fill="#0F172A" font-size="9.5" font-weight="700">${spent.toFixed(1)}${L.repHoursShort}</text>`;
+      });
+      return `<svg viewBox="0 0 305 136" style="width:100%; height:136px; display:block;">${bars}</svg>`;
+    }
+    function openFastReport(session) {
+      const L = t(), p = state.profile || {};
+      const fullName = [p.firstName, p.lastName].filter(Boolean).join(' ') || L.repUserAnon;
+      const genderTxt = p.gender === 'female' ? L.repGenderF : L.repGenderM;
+      const hVal = parseFloat(p.height), wVal = parseFloat(p.weight);
+      const bmiStr = (hVal > 80 && wVal > 25) ? ` | ИМТ/BMI: <strong>${(wVal / ((hVal / 100) ** 2)).toFixed(1)}</strong>` : '';
+      const goalSec = session.goalSec || (session.goalDays ? session.goalDays * 86400 : getGoalSec());
+      const goalLbl = session.goalLabel || getGoalLabel();
+      const pct = goalSec > 0 ? Math.min(999, Math.round((session.durSec / goalSec) * 100)) : 100;
+      const burn = calcBurn(session.durSec);
+      const totalH = session.durSec / 3600;
+      const sessionNotes = (state.journals || []).filter(j => j.ts >= (session.startTs - 3600000) && j.ts <= (session.endTs + 3600000));
+      const notesToShow = sessionNotes.length ? sessionNotes : (state.journals || []).slice(0, 3);
+      const weightPts = [...(state.weights || [])].reverse().slice(-12);
+
+      document.getElementById('reportSheetContent').innerHTML = `
+        <div class="rep-head">
+          ${getAppIconSvg()}
+          <div class="rep-brand">
+            <h1>AUTOPHAGY HEALING</h1>
+            <p>${L.repSubtitle}</p>
+            <div style="font-size:10px; color:#64748B; margin-top:2px;">${L.repGenerated}: ${fmtEntryTs(Date.now())}</div>
+          </div>
+        </div>
+        <div class="rep-user-card">
+          <div style="font-weight:800; font-size:13.5px; color:#0F172A; margin-bottom:3px;">👤 ${fullName}</div>
+          <div style="color:#334155;">
+            ${genderTxt}${p.age ? `, ${p.age} ${L.repAgeUnit}` : ''}
+            ${p.height ? ` | ${p.height} см` : ''}${p.weight ? ` | ${p.weight} ${L.kg}` : ''}${bmiStr}
+            ${p.email ? `<br>✉️ ${p.email}` : ''}
+          </div>
+        </div>
+        <div class="rep-sec-title">${L.repSecSummary}</div>
+        <div class="rep-grid-4">
+          <div class="rep-kpi"><div class="rep-kpi-lbl">${L.repStart}</div><div class="rep-kpi-val" style="font-size:12px;">${fmtEntryTs(session.startTs)}</div></div>
+          <div class="rep-kpi"><div class="rep-kpi-lbl">${L.repEnd}</div><div class="rep-kpi-val" style="font-size:12px;">${fmtEntryTs(session.endTs)}</div></div>
+          <div class="rep-kpi"><div class="rep-kpi-lbl">${L.repFact}</div><div class="rep-kpi-val" style="color:#0284C7;">${fmtDur(session.durSec, L.dayChar)}</div></div>
+          <div class="rep-kpi"><div class="rep-kpi-lbl">${L.repGoal} (${pct}%)</div><div class="rep-kpi-val" style="color:${pct >= 100 ? '#059669' : '#D97706'};">${goalLbl}</div></div>
+        </div>
+        <div class="rep-kpi" style="margin-bottom:10px;">
+          <div class="rep-kpi-lbl">${L.repBurn}</div>
+          <div class="rep-kpi-val">🔥 ~${burn.kcal} kcal / ${burn.fatG} g</div>
+        </div>
+        <div class="rep-sec-title">${L.repSecPhases}</div>
+        <div class="rep-chart-box">${buildPhasesBarSvg(totalH)}</div>
+        <div class="rep-sec-title">${L.repSecWeight}</div>
+        <div class="rep-chart-box">${buildWeightSvg(weightPts, true)}</div>
+        <div class="rep-sec-title">${L.repSecNotes}</div>
+        <div style="font-size:11.5px; color:#334155;">
+          ${notesToShow.length ? notesToShow.map(n => `<div style="padding:5px 0; border-bottom:1px solid #E2E8F0;"><strong>[${n.date}]</strong> ${n.val}</div>`).join('') : `<div style="color:#64748B;">${L.repNoNotes}</div>`}
+        </div>`;
+      openModal('modalReport');
+    }
+    function exportData(fmt) {
+      if (fmt === 'pdf') { openLatestReport(); return; }
+      const L = t(), p = state.profile || {}, hist = state.history || [];
+      const lines = ['AUTOPHAGY HEALING — REPORT', `Date: ${fmtEntryTs(Date.now())}`, `User: ${p.firstName || ''} ${p.lastName || ''} | Age: ${p.age || '-'} | Height: ${p.height || '-'} cm | Weight: ${p.weight || '-'} kg | Water Target: ${getWaterTarget()} ml`, `Bank / Card: ${p.card || '-'} | ${p.bank || '-'}`, '', `STATISTICS: Fasts: ${hist.length} | Total: ${Math.round(hist.reduce((s, x) => s + x.durSec, 0) / 3600)}h | Best: ${Math.round(hist.reduce((m, x) => Math.max(m, x.durSec), 0) / 3600)}h`, '', '--- FASTING HISTORY ---', ...(hist.length ? hist.map(h => `${fmtEntryTs(h.startTs)} - ${fmtEntryTs(h.endTs)} : ${fmtDur(h.durSec, L.dayChar)}`) : ['No records']), '', '--- WEIGHT LOG ---', ...(state.weights.length ? state.weights.map(w => `${w.date} : ${w.val} ${L.kg}`) : ['No records']), '', '--- JOURNAL NOTES ---', ...(state.journals.length ? state.journals.map(j => `[${j.date}] ${j.val}`) : ['No records'])];
+      const text = lines.join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' })); a.download = `autophagy_log_${new Date().toISOString().slice(0, 10)}.txt`; a.click();
+    }
+    function exportBackupJson() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = `autophagy_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click(); showToast(t().tBackupDone);
+    }
+    function importBackupJson(ev) {
+      const file = ev.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (typeof data !== 'object' || !data) throw new Error();
+          state = Object.assign(state, data);
+          localStorage.setItem('fastingApp_v1', JSON.stringify(state));
+          location.reload();
+        } catch (err) { showToast(t().tRestoreErr); }
+      };
+      reader.readAsText(file);
+    }
+    function appResetAll() { if (confirm(t().cReset)) { localStorage.removeItem('fastingApp_v1'); location.reload(); } }
+    (function makeIcon() {
+      const c = document.createElement('canvas'); c.width = 180; c.height = 180; const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0F172A'; ctx.fillRect(0, 0, 180, 180); ctx.beginPath(); ctx.arc(90, 90, 76, 0, Math.PI * 2); ctx.fillStyle = '#1E293B'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#38BDF8'; ctx.stroke();
+      for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6; ctx.beginPath(); ctx.moveTo(90 + Math.cos(a) * 61, 90 + Math.sin(a) * 61); ctx.lineTo(90 + Math.cos(a) * 70, 90 + Math.sin(a) * 70); ctx.lineWidth = i % 3 === 0 ? 3.5 : 2; ctx.strokeStyle = i % 3 === 0 ? '#F8FAFC' : '#64748B'; ctx.stroke(); }
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)'; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(90, 90); ctx.lineTo(90, 46); ctx.lineWidth = 4; ctx.stroke(); ctx.beginPath(); ctx.moveTo(90, 90); ctx.lineTo(124, 90); ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = '#EF4444'; ctx.font = '900 13px -apple-system, BlinkMacSystemFont, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('AUTOPHAGY', 90, 81); ctx.fillText('HEALING', 90, 99);
+      const link = document.createElement('link'); link.rel = 'apple-touch-icon'; link.href = c.toDataURL('image/png'); document.head.appendChild(link);
+    })();
+    appLoad();
+  </script>
+</body>
+</html>
