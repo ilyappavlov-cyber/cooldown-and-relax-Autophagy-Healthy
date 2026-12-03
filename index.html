@@ -195,10 +195,7 @@
       </div>
       <label id="lblProfCard" class="field-lbl">Банковская карта (только номер):</label>
       <input type="text" id="profCard" class="field" inputmode="numeric" placeholder="0000 0000 0000 0000" />
-      <label id="lblProfBank" class="field-lbl">Банковский счёт / Реквизиты:</label>
-      <input type="text" id="profBank" class="field" placeholder="40817810000000000000 (Банк)" />
       <div id="lblCardSafeHint" style="font-size:10px; color:#CBD5E1; margin:-4px 0 8px 0;">🔒 Указывайте только номер карты/счёта для переводов. Не вводите срок действия и CVV.</div>
-      <div id="bmiBox" class="bmi-box" style="display:none;"></div>
       <button type="button" id="btnSaveProfile" class="btn small" onclick="appSaveProfile()">Сохранить профиль</button>
     </div>
   </div>
@@ -268,14 +265,11 @@
           <a id="linkTg" href="https://t.me" target="_blank" class="btn small outline">✈️ Telegram</a>
           <a id="linkMail" href="mailto:developer@://example.com" class="btn small outline">✉️ Email</a>
         </div>
-        <div class="grid-2" style="margin-bottom: 8px;">
+        <div style="margin-bottom: 8px;">
           <a id="linkBoosty" href="https://boosty.to" target="_blank" class="btn small gold">⚡ Boosty</a>
-          <a id="linkCoffee" href="https://buymeacoffee.com" target="_blank" class="btn small gold">☕ Buy Me a Coffee</a>
         </div>
         <label id="lblDevCard" class="field-lbl">Банковская карта (для донатов):</label>
         <div class="crypto-row"><span id="addrCard" class="crypto-addr">2200 0000 0000 0000</span><button type="button" class="btn small" style="width:auto; padding:5px 8px;" onclick="copyCrypto('addrCard')">📋</button></div>
-        <label id="lblDevBank" class="field-lbl">Банковский счёт / Реквизиты:</label>
-        <div class="crypto-row"><span id="addrBank" class="crypto-addr">40817810000000000000 (Банк)</span><button type="button" class="btn small" style="width:auto; padding:5px 8px;" onclick="copyCrypto('addrBank')">📋</button></div>
         <label class="field-lbl">USDT (ERC20):</label>
         <div class="crypto-row"><span id="addrUsdt" class="crypto-addr">TYourUSDTWalletAddressHere123456</span><button type="button" class="btn small" style="width:auto; padding:5px 8px;" onclick="copyCrypto('addrUsdt')">📋</button></div>
         <label class="field-lbl">TON Wallet:</label>
@@ -641,18 +635,22 @@
       document.getElementById('journalInput').placeholder = L.phNote;
       updateBmiPreview();
     }
-    function loadProfileUI() {
+        function loadProfileUI() {
       const p = state.profile || {};
-      ['firstName', 'lastName', 'email', 'age', 'height', 'weight', 'card', 'bank'].forEach(f => {
-        document.getElementById('prof' + f[0].toUpperCase() + f.slice(1)).value = p[f] || '';
+      ['firstName', 'lastName', 'email', 'age', 'height', 'weight', 'card'].forEach(f => {
+        const el = document.getElementById('prof' + f[0].toUpperCase() + f.slice(1));
+        if (el) el.value = p[f] || '';
       });
       document.getElementById('profGender').value = p.gender || 'male';
-      document.getElementById('linkTg').href = AUTHOR_LINKS.telegram; document.getElementById('linkMail').href = AUTHOR_LINKS.email;
-      document.getElementById('linkBoosty').href = AUTHOR_LINKS.boosty; document.getElementById('linkCoffee').href = AUTHOR_LINKS.coffee;
-      document.getElementById('addrCard').innerText = AUTHOR_LINKS.card; document.getElementById('addrBank').innerText = AUTHOR_LINKS.bank;
-      document.getElementById('addrUsdt').innerText = AUTHOR_LINKS.usdt; document.getElementById('addrTon').innerText = AUTHOR_LINKS.ton;
+      document.getElementById('linkTg').href = AUTHOR_LINKS.telegram;
+      document.getElementById('linkMail').href = AUTHOR_LINKS.email;
+      document.getElementById('linkBoosty').href = AUTHOR_LINKS.boosty;
+      document.getElementById('addrCard').innerText = AUTHOR_LINKS.card;
+      document.getElementById('addrUsdt').innerText = AUTHOR_LINKS.usdt;
+      document.getElementById('addrTon').innerText = AUTHOR_LINKS.ton;
       updateBmiPreview();
     }
+
     function updateBmiPreview() {
       const L = t(), h = parseFloat(document.getElementById('profHeight').value), w = parseFloat(document.getElementById('profWeight').value), box = document.getElementById('bmiBox');
       if (h > 80 && w > 25) {
@@ -661,7 +659,7 @@
         box.style.display = 'block';
       } else box.style.display = 'none';
     }
-    function appSaveProfile() {
+        function appSaveProfile() {
       const prevW = state.profile.weight;
       state.profile = {
         firstName: document.getElementById('profFirstName').value.trim(),
@@ -671,9 +669,13 @@
         age: document.getElementById('profAge').value,
         height: document.getElementById('profHeight').value,
         weight: document.getElementById('profWeight').value,
-        card: document.getElementById('profCard').value.trim(),
-        bank: document.getElementById('profBank').value.trim()
+        card: document.getElementById('profCard').value.trim()
       };
+      const newW = parseFloat(state.profile.weight);
+      if (newW && state.profile.weight !== prevW) state.weights.unshift({ ts: Date.now(), date: fmtEntryTs(Date.now()), val: newW });
+      appSave(); closeModals(); showToast(t().tProfSaved);
+    }
+
       const newW = parseFloat(state.profile.weight);
       if (newW && state.profile.weight !== prevW) state.weights.unshift({ ts: Date.now(), date: fmtEntryTs(Date.now()), val: newW });
       appSave(); closeModals(); showToast(t().tProfSaved);
