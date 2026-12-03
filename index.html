@@ -603,7 +603,7 @@
       }
       g.innerHTML = html;
     })();
-    function applyLang() {
+        function applyLang() {
       const L = t(); document.documentElement.lang = state.lang;
       const map = {
         scriptureBar: L.scripture, lblGoal: L.goal, optUnitDays: L.unitDays, optUnitHours: L.unitHours,
@@ -613,7 +613,7 @@
         titleHelp: L.titleHelp, titleRefeed: L.titleRefeed, titleProfile: L.titleProfile,
         lblFirstName: L.lblFirstName, lblLastName: L.lblLastName, lblEmail: L.lblEmail, lblGender: L.lblGender,
         optMale: L.optMale, optFemale: L.optFemale, lblAge: L.lblAge, lblHeight: L.lblHeight, lblProfWeight: L.lblProfWeight,
-        lblProfCard: L.lblProfCard, lblProfBank: L.lblProfBank, lblCardSafeHint: L.lblCardSafeHint, btnSaveProfile: L.btnSaveProfile,
+        lblProfCard: L.lblProfCard, lblCardSafeHint: L.lblCardSafeHint, btnSaveProfile: L.btnSaveProfile,
         titleJournal: L.titleJournal, lblStatCount: L.lblStatCount, lblStatTotal: L.lblStatTotal, lblStatBest: L.lblStatBest,
         lblChartTitle: L.lblChartTitle, btnExportTxt: L.btnExportTxt, btnExportPdf: L.btnExportPdf,
         lblPastFastTitle: L.lblPastFastTitle, lblPastStart: L.lblPastStart, lblPastEnd: L.lblPastEnd, btnAddPastFast: L.btnAddPastFast,
@@ -621,37 +621,41 @@
         secHistory: L.secHistory, secWeights: L.secWeights, secNotes: L.secNotes,
         titleSettings: L.titleSettings, lblGlass: L.lblGlass, btnResetWater: L.resetWater, btnResetAll: L.resetAll,
         btnBackupJson: L.btnBackupJson, btnRestoreJson: L.btnRestoreJson,
-        titleSupport: L.titleSupport, descSupport: L.descSupport, lblDevCard: L.lblDevCard, lblDevBank: L.lblDevBank,
+        titleSupport: L.titleSupport, descSupport: L.descSupport, lblDevCard: L.lblDevCard,
         titleReportModal: L.titleReportModal, btnPrintReport: L.btnPrintReport
       };
       Object.keys(map).forEach(k => { const el = document.getElementById(k); if (el) el.innerText = map[k]; });
-      document.getElementById('lblAlert').innerHTML = L.alert;
-      document.getElementById('helpContent').innerHTML = L.helpHtml;
-      document.getElementById('refeedContent').innerHTML = L.refeedHtml;
+      const setHtml = (id, val) => { const el = document.getElementById(id); if (el) el.innerHTML = val; };
+      setHtml('lblAlert', L.alert);
+      setHtml('helpContent', L.helpHtml);
+      setHtml('refeedContent', L.refeedHtml);
       const gDays = getGoalSec() / 86400;
       const rMin = Math.max(1, Math.ceil(gDays * 0.5)), rMax = Math.max(1, Math.ceil(gDays));
-      document.getElementById('refeedCalcBox').innerHTML = L.refeedCalc(getGoalLabel(), rMin, rMax);
-      document.getElementById('weightInput').placeholder = L.phWeight;
-      document.getElementById('journalInput').placeholder = L.phNote;
+      setHtml('refeedCalcBox', L.refeedCalc(getGoalLabel(), rMin, rMax));
+      const wInp = document.getElementById('weightInput'); if (wInp) wInp.placeholder = L.phWeight;
+      const jInp = document.getElementById('journalInput'); if (jInp) jInp.placeholder = L.phNote;
       updateBmiPreview();
     }
-        function loadProfileUI() {
+    function loadProfileUI() {
       const p = state.profile || {};
       ['firstName', 'lastName', 'email', 'age', 'height', 'weight', 'card'].forEach(f => {
         const el = document.getElementById('prof' + f[0].toUpperCase() + f.slice(1));
         if (el) el.value = p[f] || '';
       });
-      document.getElementById('profGender').value = p.gender || 'male';
-      document.getElementById('linkTg').href = AUTHOR_LINKS.telegram;
-      document.getElementById('linkMail').href = AUTHOR_LINKS.email;
-      document.getElementById('linkBoosty').href = AUTHOR_LINKS.boosty;
-      document.getElementById('addrCard').innerText = AUTHOR_LINKS.card;
-      document.getElementById('addrUsdt').innerText = AUTHOR_LINKS.usdt;
-      document.getElementById('addrTon').innerText = AUTHOR_LINKS.ton;
+      const gEl = document.getElementById('profGender'); if (gEl) gEl.value = p.gender || 'male';
+      const setHref = (id, url) => { const el = document.getElementById(id); if (el) el.href = url; };
+      const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.innerText = txt; };
+      setHref('linkTg', AUTHOR_LINKS.telegram);
+      setHref('linkMail', AUTHOR_LINKS.email);
+      setHref('linkBoosty', AUTHOR_LINKS.boosty);
+      setTxt('addrCard', AUTHOR_LINKS.card);
+      setTxt('addrUsdt', AUTHOR_LINKS.usdt);
+      setTxt('addrTon', AUTHOR_LINKS.ton);
       updateBmiPreview();
     }
     function updateBmiPreview() {
-      const L = t(), h = parseFloat(document.getElementById('profHeight').value), w = parseFloat(document.getElementById('profWeight').value), box = document.getElementById('bmiBox');
+      const L = t(), h = parseFloat(document.getElementById('profHeight')?.value), w = parseFloat(document.getElementById('profWeight')?.value), box = document.getElementById('bmiBox');
+      if (!box) return;
       if (h > 80 && w > 25) {
         const bmi = (w / ((h / 100) ** 2)).toFixed(1), wNorm = Math.min(3500, Math.max(1500, Math.round((w * 30) / 50) * 50));
         box.innerHTML = L.bmiInfo(bmi, bmi < 18.5 ? L.bmiLow : bmi < 25 ? L.bmiNorm : bmi < 30 ? L.bmiOver : L.bmiObese, wNorm);
@@ -661,18 +665,18 @@
     function appSaveProfile() {
       const prevW = state.profile.weight;
       state.profile = {
-        firstName: document.getElementById('profFirstName').value.trim(),
-        lastName: document.getElementById('profLastName').value.trim(),
-        email: document.getElementById('profEmail').value.trim(),
-        gender: document.getElementById('profGender').value,
-        age: document.getElementById('profAge').value,
-        height: document.getElementById('profHeight').value,
-        weight: document.getElementById('profWeight').value,
-        card: document.getElementById('profCard').value.trim()
+        firstName: (document.getElementById('profFirstName')?.value || '').trim(),
+        lastName: (document.getElementById('profLastName')?.value || '').trim(),
+        email: (document.getElementById('profEmail')?.value || '').trim(),
+        gender: document.getElementById('profGender')?.value || 'male',
+        age: document.getElementById('profAge')?.value || '',
+        height: document.getElementById('profHeight')?.value || '',
+        weight: document.getElementById('profWeight')?.value || '',
+        card: (document.getElementById('profCard')?.value || '').trim()
       };
       const newW = parseFloat(state.profile.weight);
       if (newW && state.profile.weight !== prevW) state.weights.unshift({ ts: Date.now(), date: fmtEntryTs(Date.now()), val: newW });
-      appSave(); closeModals(); showToast(t().tProfSaved);
+      closeModals(); appSave(); showToast(t().tProfSaved);
     }
     function appLoad() {
       const saved = localStorage.getItem('fastingApp_v1');
@@ -721,7 +725,7 @@
       const ts = new Date(v).getTime();
       if (ts > Date.now()) { showToast(L.errFuture); return; }
       state.startTime = ts; state.isRunning = true; state.autoReportShown = false;
-      startTimerLoop(); appSave(); closeModals(); showToast(L.tStartUpdated);
+      closeModals(); startTimerLoop(); appSave(); showToast(L.tStartUpdated);
     }
     function appToggle() {
       const L = t();
