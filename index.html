@@ -36,8 +36,11 @@
       --modal-field-bg: #FFFFFF; --modal-field-border: #CBD5E1;
       --modal-sub-text: #334155; --modal-divider: #E2E8F0;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+        :root { --app-font: -apple-system, BlinkMacSystemFont, sans-serif; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: var(--app-font); }
     html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background-color: var(--bg); color: var(--text); transition: background-color 0.25s, color 0.25s; }
+    body.font-md { zoom: 1.08; }
+    body.font-lg { zoom: 1.16; }
     body { display: flex; flex-direction: column; justify-content: space-between; padding: calc(env(safe-area-inset-top) + 6px) 14px calc(env(safe-area-inset-bottom) + 8px) 14px; }
     .channel-bar { text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: var(--muted); line-height: 1.1; }
     .scripture-bar { text-align: center; font-size: 10.5px; font-style: italic; color: var(--scripture-text); background: var(--scripture-bg); border: 1px solid var(--border); border-radius: 10px; padding: 4px 8px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -294,8 +297,27 @@
         <option value="light" id="optThemeLight">☀️ Светлая</option>
         <option value="auto" id="optThemeAuto">🌓 Авто (по времени суток)</option>
       </select>
-      <label id="lblLang" class="field-lbl">Язык / Language:</label>
+            <label id="lblLang" class="field-lbl">Язык / Language:</label>
       <select id="langSelect" class="field" onchange="appSave()"><option value="ru">Русский</option><option value="en">English</option></select>
+      <div class="grid-2">
+        <div>
+          <label id="lblFontFamily" class="field-lbl">Шрифт:</label>
+          <select id="fontFamilySelect" class="field" onchange="appSave()">
+            <option value="system" id="optFontSystem">Системный</option>
+            <option value="serif" id="optFontSerif">С засечками (Serif)</option>
+            <option value="mono" id="optFontMono">Моноширинный</option>
+            <option value="rounded" id="optFontRounded">Округлый</option>
+          </select>
+        </div>
+        <div>
+          <label id="lblFontSize" class="field-lbl">Размер текста:</label>
+          <select id="fontSizeSelect" class="field" onchange="appSave()">
+            <option value="sm" id="optSizeSm">Стандартный</option>
+            <option value="md" id="optSizeMd">Средний (+)</option>
+            <option value="lg" id="optSizeLg">Крупный (++)</option>
+          </select>
+        </div>
+      </div>
       <label id="lblGlass" class="field-lbl">Объем стакана (мл):</label>
       <input type="number" id="glassSize" class="field" value="250" onchange="appSave()" />
       <div class="grid-2" style="margin-bottom: 8px;">
@@ -423,6 +445,8 @@
         phNote: 'Подробная заметка о самочувствии, энергии, сне...', addNote: 'Сохранить заметку', kg: 'кг',
         secHistory: '📜 История голоданий:', secWeights: '⚖️ Динамика веса:', secNotes: '📝 Записи дневника:', emptyList: 'Пока нет записей',
         titleSettings: '⚙️ Настройки', lblTheme: 'Тема оформления:', optThemeDark: '🌙 Тёмная', optThemeLight: '☀️ Светлая', optThemeAuto: '🌓 Авто (по времени суток)',
+        lblFontFamily: 'Шрифт:', optFontSystem: 'Системный', optFontSerif: 'С засечками (Serif)', optFontMono: 'Моноширинный', optFontRounded: 'Округлый',
+        lblFontSize: 'Размер текста:', optSizeSm: 'Стандартный', optSizeMd: 'Средний (+)', optSizeLg: 'Крупный (++)',
         lblGlass: 'Стакан (мл):', resetWater: 'Сбросить воду', resetAll: 'Сбросить всё',
         btnBackupJson: '💾 Бэкап JSON', btnRestoreJson: '📂 Восстановить', tBackupDone: 'Файл бэкапа скачан! 💾', tRestoreDone: 'Данные восстановлены! ✅', tRestoreErr: 'Неверный формат файла бэкапа',
         titleSupport: '❤️ Обратная связь и поддержка', descSupport: 'Есть идеи по улучшению или хотите отблагодарить разработчика? Выберите удобный способ:',
@@ -509,6 +533,8 @@
         phNote: 'Detailed note on well-being, energy, sleep...', addNote: 'Save Note', kg: 'kg',
         secHistory: '📜 Fasting History:', secWeights: '⚖️ Weight Log:', secNotes: '📝 Journal Entries:', emptyList: 'No entries yet',
         titleSettings: '⚙️ Settings', lblTheme: 'App Theme:', optThemeDark: '🌙 Dark', optThemeLight: '☀️ Light', optThemeAuto: '🌓 Auto (Day / Night)',
+        lblFontFamily: 'Font:', optFontSystem: 'System', optFontSerif: 'Serif', optFontMono: 'Monospace', optFontRounded: 'Rounded',
+        lblFontSize: 'Text Size:', optSizeSm: 'Standard', optSizeMd: 'Medium (+)', optSizeLg: 'Large (++)',
         lblGlass: 'Glass (ml):', resetWater: 'Reset water', resetAll: 'Reset all',
         btnBackupJson: '💾 Backup JSON', btnRestoreJson: '📂 Restore', tBackupDone: 'Backup file downloaded! 💾', tRestoreDone: 'Data restored! ✅', tRestoreErr: 'Invalid backup file',
         titleSupport: '❤️ Feedback & Support', descSupport: 'Have ideas to improve the app or want to support the developer? Choose an option below:',
@@ -522,7 +548,7 @@
       }
     };
     let state = {
-      lang: 'ru', theme: 'auto', isRunning: false, startTime: null,
+      lang: 'ru', theme: 'auto', fontFamily: 'system', fontSize: 'sm', isRunning: false, startTime: null,
       goalValue: 3, goalUnit: 'days', autoReportShown: false,
       water: 0, waterDate: '', glassMl: 250,
       weights: [], journals: [], history: [],
@@ -551,7 +577,19 @@
         dialCircle.setAttribute('fill', light ? '#FFFFFF' : '#1E293B');
         dialCircle.setAttribute('stroke', light ? '#CBD5E1' : '#334155');
       }
-      drawDialTicks();
+        drawDialTicks();
+    }
+    function applyTypography() {
+      const fonts = {
+        system: '-apple-system, BlinkMacSystemFont, sans-serif',
+        serif: 'Georgia, "Times New Roman", serif',
+        mono: '"SF Mono", Menlo, Consolas, monospace',
+        rounded: '"Trebuchet MS", "Arial Rounded MT Bold", sans-serif'
+      };
+      document.documentElement.style.setProperty('--app-font', fonts[state.fontFamily] || fonts.system);
+      document.body.classList.remove('font-md', 'font-lg');
+      if (state.fontSize === 'md') document.body.classList.add('font-md');
+      if (state.fontSize === 'lg') document.body.classList.add('font-lg');
     }
     function getGoalSec() {
       const val = Math.max(1, parseInt(state.goalValue) || 3);
@@ -609,6 +647,8 @@
         lblEntryDate: L.lblEntryDate, btnWeightOk: L.btnWeightOk, btnAddJournal: L.addNote,
         secHistory: L.secHistory, secWeights: L.secWeights, secNotes: L.secNotes,
         titleSettings: L.titleSettings, lblTheme: L.lblTheme, optThemeDark: L.optThemeDark, optThemeLight: L.optThemeLight, optThemeAuto: L.optThemeAuto,
+        lblFontFamily: L.lblFontFamily, optFontSystem: L.optFontSystem, optFontSerif: L.optFontSerif, optFontMono: L.optFontMono, optFontRounded: L.optFontRounded,
+        lblFontSize: L.lblFontSize, optSizeSm: L.optSizeSm, optSizeMd: L.optSizeMd, optSizeLg: L.optSizeLg,
         lblGlass: L.lblGlass, btnResetWater: L.resetWater, btnResetAll: L.resetAll,
         btnBackupJson: L.btnBackupJson, btnRestoreJson: L.btnRestoreJson,
         titleSupport: L.titleSupport, descSupport: L.descSupport, lblDevCard: L.lblDevCard,
@@ -675,12 +715,14 @@
       }
       if (!Array.isArray(state.history)) state.history = [];
       checkWaterDayReset();
-      document.getElementById('themeSelect').value = state.theme || 'auto';
+        document.getElementById('themeSelect').value = state.theme || 'auto';
       document.getElementById('langSelect').value = state.lang;
+      document.getElementById('fontFamilySelect').value = state.fontFamily || 'system';
+      document.getElementById('fontSizeSelect').value = state.fontSize || 'sm';
       document.getElementById('goalValue').value = state.goalValue || 3;
       document.getElementById('goalUnit').value = state.goalUnit || 'days';
       document.getElementById('glassSize').value = state.glassMl;
-      applyTheme(); loadProfileUI(); applyLang(); updateWaterUI(); renderLists();
+      applyTheme(); applyTypography(); loadProfileUI(); applyLang(); updateWaterUI(); renderLists();
       if (state.isRunning && state.startTime) startTimerLoop();
       updateTimerUI();
       setInterval(() => { if (state.theme === 'auto') applyTheme(); }, 60000);
@@ -688,11 +730,13 @@
     function appSave() {
       state.theme = document.getElementById('themeSelect').value || 'auto';
       state.lang = document.getElementById('langSelect').value || 'ru';
+      state.fontFamily = document.getElementById('fontFamilySelect').value || 'system';
+      state.fontSize = document.getElementById('fontSizeSelect').value || 'sm';
       state.goalValue = Math.max(1, parseInt(document.getElementById('goalValue').value) || 3);
       state.goalUnit = document.getElementById('goalUnit').value || 'days';
       state.glassMl = parseInt(document.getElementById('glassSize').value) || 250;
       localStorage.setItem('fastingApp_v1', JSON.stringify(state));
-      applyTheme(); applyLang(); updateWaterUI(); updateTimerUI(); renderLists();
+      applyTheme(); applyTypography(); applyLang(); updateWaterUI(); updateTimerUI(); renderLists();
     }
     function showToast(msg) { const el = document.getElementById('toast'); el.innerText = msg; el.style.display = 'block'; setTimeout(() => el.style.display = 'none', 2500); }
     function copyCrypto(elId) { navigator.clipboard.writeText(document.getElementById(elId).innerText); showToast(t().tCopied); }
