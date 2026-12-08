@@ -53,16 +53,19 @@
     .top-nav-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
     .top-nav-grid .nav-pill { width: 100%; padding: 6px 8px; font-size: 11px; }
     .dial-card { background: radial-gradient(circle at center, var(--dial-bg-1) 0%, var(--dial-bg-2) 100%); border: 1px solid var(--border); border-radius: 20px; padding: 8px 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.18); display: flex; flex-direction: column; align-items: center; }
-    .dial-wrap { position: relative; width: 162px; height: 162px; display: flex; align-items: center; justify-content: center; margin: 1px 0 3px 0; }
-    .dial-svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-    .dial-inner { position: relative; z-index: 2; text-align: center; display: flex; flex-direction: column; align-items: center; width: 130px; }
-    .dial-title { font-size: 9px; font-weight: 900; color: var(--red); letter-spacing: 0.7px; line-height: 1.1; text-transform: uppercase; margin-bottom: 2px; }
-    .timer-display { font-size: 18.5px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); line-height: 1.15; }
-    .remain-text { font-size: 10px; color: var(--muted); font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+        .dial-wrap { position: relative; width: 240px; height: 240px; display: flex; align-items: center; justify-content: center; margin: 2px 0 6px 0; }
+    .dial-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .dial-inner { position: relative; z-index: 2; text-align: center; display: flex; flex-direction: column; align-items: center; width: 162px; }
+    .dial-title { font-size: 9.5px; font-weight: 900; color: var(--red); letter-spacing: 0.8px; line-height: 1.15; text-transform: uppercase; margin-bottom: 3px; }
+    .timer-display { font-size: 23px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); line-height: 1.15; }
+    .remain-text { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-top: 3px; font-variant-numeric: tabular-nums; line-height: 1.2; }
     .remain-text.done { color: #10B981; }
-    .phase-text { text-align: center; color: var(--accent); font-weight: 600; font-size: 12px; margin-bottom: 4px; }
-    .badge { width: 100%; background: var(--card); border: 1px solid var(--border); padding: 5px; border-radius: 10px; text-align: center; font-size: 11px; font-weight: 600; margin-bottom: 6px; }
-    .badge.active { background: var(--badge-active-bg); border-color: var(--badge-active-border); color: var(--badge-active-text); }
+    .dial-status-pill { width: 100%; background: var(--card); border: 1px solid var(--border); padding: 6px 8px; border-radius: 10px; text-align: center; margin-bottom: 6px; transition: all 0.25s; }
+    .dial-status-pill.active { background: var(--badge-active-bg); border-color: var(--badge-active-border); }
+    .phase-text { color: var(--accent); font-weight: 700; font-size: 11.5px; line-height: 1.25; }
+    .dial-status-pill.active .phase-text { color: var(--badge-active-text); }
+    .badge { font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 2px; line-height: 1.2; }
+    .dial-status-pill.active .badge { color: var(--badge-active-text); }
     .meta-strip { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 6px; background: var(--strip-bg); border: 1px solid var(--border); border-radius: 9px; padding: 4px 8px; font-size: 10.5px; color: var(--strip-text); margin-bottom: 6px; }
     .meta-strip span strong { color: var(--strip-strong); }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 8px 12px; }
@@ -160,11 +163,12 @@
     <button type="button" id="navSettings" class="nav-pill" onclick="openModal('modalSettings')">⚙️ Настройки</button>
   </div>
   <div class="dial-card">
-    <div class="dial-wrap">
-      <svg class="dial-svg" viewBox="0 0 200 200">
-        <circle id="dialBgCircle" cx="100" cy="100" r="88" fill="#1E293B" stroke="#334155" stroke-width="6" />
-        <circle id="dialProgress" cx="100" cy="100" r="88" fill="none" stroke="#38BDF8" stroke-width="6" stroke-linecap="round" stroke-dasharray="552.92" stroke-dashoffset="552.92" />
+        <div class="dial-wrap">
+      <svg class="dial-svg" viewBox="0 0 240 240">
+        <circle id="dialBgCircle" cx="120" cy="120" r="96" fill="#1E293B" stroke="#334155" stroke-width="8" />
+        <circle id="dialProgress" cx="120" cy="120" r="96" fill="none" stroke="#38BDF8" stroke-width="8" stroke-linecap="round" stroke-dasharray="603.19" stroke-dashoffset="603.19" transform="rotate(-90 120 120)" />
         <g id="dialTicks"></g>
+        <g id="dialPhaseMarkers"></g>
       </svg>
       <div class="dial-inner">
         <div class="dial-title">AUTOPHAGY<br>HEALING</div>
@@ -172,8 +176,10 @@
         <div id="remainText" class="remain-text">🎯 Цель: 3д 00:00:00</div>
       </div>
     </div>
-    <div id="phaseText" class="phase-text">Готов к старту</div>
-    <div id="autophagyBadge" class="badge">⏳ Аутофагия включается через 16 ч.</div>
+    <div id="dialStatusPill" class="dial-status-pill">
+      <div id="phaseText" class="phase-text">Готов к старту</div>
+      <div id="autophagyBadge" class="badge">⏳ Аутофагия через 16 ч.</div>
+    </div>
     <div id="metaStrip" class="meta-strip">
       <span id="metaBurn">🔥 ~0 ккал / 0 г жира</span>
       <span id="metaElectro">🧂 Электролиты: норма</span>
@@ -569,7 +575,8 @@
     const toLocalIso = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
     const fmtEntryTs = ts => { const d = new Date(ts); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
     const getTodayKey = () => new Date().toISOString().slice(0, 10);
-    const CIRC = 2 * Math.PI * 88;
+    const CIRC = 2 * Math.PI * 96;
+
 
     function isLightModeNow() {
       if (state.theme === 'light') return true;
@@ -633,9 +640,37 @@
       const light = isLightModeNow();
       let html = '';
       for (let i = 0; i < 12; i++) {
-        const a = (i * Math.PI) / 6, m = i % 3 === 0, r1 = m ? 73 : 76, r2 = 82;
-        html += `<line x1="${(100 + Math.cos(a) * r1).toFixed(1)}" y1="${(100 + Math.sin(a) * r1).toFixed(1)}" x2="${(100 + Math.cos(a) * r2).toFixed(1)}" y2="${(100 + Math.sin(a) * r2).toFixed(1)}" stroke="${m ? (light ? '#0F172A' : '#F8FAFC') : (light ? '#94A3B8' : '#64748B')}" stroke-width="${m ? 3 : 1.8}" stroke-linecap="round" />`;
+        const a = (i * Math.PI) / 6, m = i % 3 === 0, r1 = m ? 78 : 81, r2 = 87;
+        html += `<line x1="${(120 + Math.cos(a) * r1).toFixed(1)}" y1="${(120 + Math.sin(a) * r1).toFixed(1)}" x2="${(120 + Math.cos(a) * r2).toFixed(1)}" y2="${(120 + Math.sin(a) * r2).toFixed(1)}" stroke="${m ? (light ? '#0F172A' : '#F8FAFC') : (light ? '#94A3B8' : '#64748B')}" stroke-width="${m ? 2.8 : 1.6}" stroke-linecap="round" />`;
       }
+      g.innerHTML = html;
+    }
+    function drawPhaseMarkers(elapsedH = 0) {
+      const g = document.getElementById('dialPhaseMarkers'); if (!g) return;
+      const goalH = getGoalSec() / 3600, light = isLightModeNow(), hrUnit = t().hrChar;
+      const milestones = [
+        { h: 4, lbl: `4${hrUnit}`, col: '#38BDF8' },
+        { h: 12, lbl: `12${hrUnit}`, col: '#818CF8' },
+        { h: 16, lbl: `🔥16${hrUnit}`, col: '#10B981', auto: true },
+        { h: 24, lbl: `24${hrUnit}`, col: '#F59E0B' },
+        { h: 48, lbl: `48${hrUnit}`, col: '#F97316' },
+        { h: 72, lbl: `72${hrUnit}`, col: '#EF4444' }
+      ];
+      let html = '';
+      milestones.forEach(m => {
+        if (m.h > goalH) return;
+        const frac = m.h / goalH;
+        const ang = -Math.PI / 2 + frac * 2 * Math.PI;
+        const mx = 120 + Math.cos(ang) * 96, my = 120 + Math.sin(ang) * 96;
+        const lx = 120 + Math.cos(ang) * 111, ly = 120 + Math.sin(ang) * 111;
+        const reached = elapsedH >= m.h;
+        const dotFill = reached ? m.col : (light ? '#FFFFFF' : '#0F172A');
+        const txtCol = reached ? (m.auto ? '#10B981' : (light ? '#0F172A' : '#F8FAFC')) : (light ? '#64748B' : '#94A3B8');
+        html += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${m.auto ? 5 : 3.5}" fill="${dotFill}" stroke="${m.col}" stroke-width="2" />`;
+        if (frac < 0.96 || m.auto) {
+          html += `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" fill="${txtCol}" font-size="${m.auto ? 9.5 : 8}" font-weight="${m.auto || reached ? 800 : 600}" text-anchor="middle">${m.lbl}</text>`;
+        }
+      });
       g.innerHTML = html;
     }
     function applyLang() {
@@ -787,15 +822,16 @@
       }
     }
     function startTimerLoop() { clearInterval(timerInterval); timerInterval = setInterval(updateTimerUI, 1000); }
-    function updateTimerUI() {
-      const L = t(), btn = document.getElementById('toggleBtn'), timerText = document.getElementById('timerText'), remainText = document.getElementById('remainText'), phaseText = document.getElementById('phaseText'), badge = document.getElementById('autophagyBadge'), prog = document.getElementById('dialProgress');
+      function updateTimerUI() {
+      const L = t(), btn = document.getElementById('toggleBtn'), timerText = document.getElementById('timerText'), remainText = document.getElementById('remainText'), phaseText = document.getElementById('phaseText'), badge = document.getElementById('autophagyBadge'), pill = document.getElementById('dialStatusPill'), prog = document.getElementById('dialProgress');
       const metaBurnEl = document.getElementById('metaBurn'), metaElectroEl = document.getElementById('metaElectro');
       const accentCol = isLightModeNow() ? '#0284C7' : '#38BDF8';
       if (!state.isRunning || !state.startTime) {
         btn.innerText = L.start; btn.classList.remove('stop'); timerText.innerText = `0${L.dayChar} 00:00:00`;
         remainText.innerText = L.goalInit(state.goalValue, state.goalUnit === 'hours' ? L.unitHours : L.unitDays); remainText.classList.remove('done');
-        phaseText.innerText = L.ready; badge.innerText = L.autoWait; badge.classList.remove('active');
+        phaseText.innerText = L.ready; badge.innerText = L.autoWait; if (pill) pill.classList.remove('active');
         prog.style.strokeDashoffset = CIRC; prog.style.stroke = accentCol;
+        drawPhaseMarkers(0);
         metaBurnEl.innerHTML = L.metaBurn(0, 0); metaElectroEl.innerText = L.electroOk; metaElectroEl.style.color = '';
         return;
       }
@@ -814,9 +850,10 @@
         }
       }
       const h = totalSec / 3600;
+      drawPhaseMarkers(h);
       phaseText.innerText = h < 4 ? L.p1 : h < 12 ? L.p2 : h < 16 ? L.p3 : h < 24 ? L.p4 : h < 48 ? L.p5 : h < 72 ? L.p6 : L.p7;
-      if (h >= 16) { badge.innerText = L.autoOn; badge.classList.add('active'); }
-      else { badge.innerText = L.autoLeft(Math.ceil(16 - h)); badge.classList.remove('active'); }
+      if (h >= 16) { badge.innerText = L.autoOn; if (pill) pill.classList.add('active'); }
+      else { badge.innerText = L.autoLeft(Math.ceil(16 - h)); if (pill) pill.classList.remove('active'); }
       const burn = calcBurn(totalSec);
       metaBurnEl.innerHTML = L.metaBurn(burn.kcal, burn.fatG);
       metaElectroEl.innerText = h >= 24 ? L.electroWarn : L.electroOk;
