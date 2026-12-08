@@ -645,7 +645,7 @@
       }
       g.innerHTML = html;
     }
-    function drawPhaseMarkers(elapsedH = 0) {
+        function drawPhaseMarkers(elapsedH = 0) {
       const g = document.getElementById('dialPhaseMarkers'); if (!g) return;
       const goalH = getGoalSec() / 3600, light = isLightModeNow(), hrUnit = t().hrChar;
       const milestones = [
@@ -654,24 +654,19 @@
         { h: 16, lbl: `🔥16${hrUnit}`, col: '#10B981', auto: true },
         { h: 24, lbl: `24${hrUnit}`, col: '#F59E0B' },
         { h: 48, lbl: `48${hrUnit}`, col: '#F97316' },
-        { h: 72, lbl: `72${hrUnit}`, col: '#EF4444' }
+        { h: 72, lbl: `72${hrUnit}`, col: '#10B981' }
       ];
-      let html = '';
-      milestones.forEach(m => {
-        if (m.h > goalH) return;
-        const frac = m.h / goalH;
-        const ang = -Math.PI / 2 + frac * 2 * Math.PI;
-        const mx = 120 + Math.cos(ang) * 96, my = 120 + Math.sin(ang) * 96;
-        const lx = 120 + Math.cos(ang) * 111, ly = 120 + Math.sin(ang) * 111;
-        const reached = elapsedH >= m.h;
-        const dotFill = reached ? m.col : (light ? '#FFFFFF' : '#0F172A');
-        const txtCol = reached ? (m.auto ? '#10B981' : (light ? '#0F172A' : '#F8FAFC')) : (light ? '#64748B' : '#94A3B8');
-        html += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${m.auto ? 5 : 3.5}" fill="${dotFill}" stroke="${m.col}" stroke-width="2" />`;
-        if (frac < 0.96 || m.auto) {
-          html += `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" fill="${txtCol}" font-size="${m.auto ? 9.5 : 8}" font-weight="${m.auto || reached ? 800 : 600}" text-anchor="middle">${m.lbl}</text>`;
-        }
-      });
-      g.innerHTML = html;
+      const next = milestones.find(m => m.h <= goalH && elapsedH < m.h);
+      if (!next) { g.innerHTML = ''; return; }
+      const frac = next.h / goalH;
+      const ang = -Math.PI / 2 + frac * 2 * Math.PI;
+      const mx = 120 + Math.cos(ang) * 96, my = 120 + Math.sin(ang) * 96;
+      const lx = 120 + Math.cos(ang) * 112, ly = 120 + Math.sin(ang) * 112;
+      const dotFill = light ? '#FFFFFF' : '#0F172A';
+      const txtCol = next.auto ? '#10B981' : (light ? '#0F172A' : '#F8FAFC');
+      g.innerHTML = `
+        <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4.8" fill="${dotFill}" stroke="${next.col}" stroke-width="2.4" />
+        <text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" fill="${txtCol}" font-size="9" font-weight="800" text-anchor="middle">${next.lbl}</text>`;
     }
     function applyLang() {
       const L = t(); document.documentElement.lang = state.lang;
@@ -838,7 +833,7 @@
       btn.innerText = L.stop; btn.classList.add('stop');
       const totalSec = Math.floor(Math.max(0, Date.now() - state.startTime) / 1000), goalSec = getGoalSec(), remSec = goalSec - totalSec;
       prog.style.strokeDashoffset = (CIRC * (1 - Math.min(1, totalSec / goalSec))).toFixed(2);
-      prog.style.stroke = remSec <= 0 ? '#10B981' : accentCol;
+      prog.style.stroke = (remSec <= 0 || totalSec >= 72 * 3600) ? '#10B981' : accentCol;
       timerText.innerText = fmtDur(totalSec, L.dayChar);
       if (remSec > 0) { remainText.innerText = L.remain(fmtDur(remSec, L.dayChar)); remainText.classList.remove('done'); }
       else {
