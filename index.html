@@ -240,9 +240,6 @@
         <div><label id="lblHeight" class="field-lbl">Рост (см):</label><input type="number" id="profHeight" class="field" min="100" max="250" placeholder="178" oninput="updateBmiPreview()" /></div>
         <div><label id="lblProfWeight" class="field-lbl">Вес (кг):</label><input type="number" step="0.1" id="profWeight" class="field" min="30" max="300" placeholder="75.0" oninput="updateBmiPreview()" /></div>
       </div>
-      <label id="lblProfCard" class="field-lbl">Банковская карта (только номер):</label>
-      <input type="text" id="profCard" class="field" inputmode="numeric" placeholder="0000 0000 0000 0000" />
-      <div id="lblCardSafeHint" style="font-size:10px; color:var(--modal-sub-text); margin:-4px 0 8px 0;">🔒 Указывайте только номер карты/счёта для переводов. Не вводите срок действия и CVV.</div>
       <button type="button" id="btnSaveProfile" class="btn small" onclick="appSaveProfile()">Сохранить профиль</button>
     </div>
   </div>
@@ -433,7 +430,6 @@
             • <em>Вариант В (Белковый омлет):</em> паровой омлет из 2 яичных белков + салат из свежей зелени и огурца (без кожуры). Соль — минимально с 3-го дня.</div>`,
         titleProfile: '👤 Персональный профиль', lblFirstName: 'Имя:', lblLastName: 'Фамилия:', lblEmail: 'Email:',
         lblGender: 'Пол:', optMale: 'Мужской', optFemale: 'Женский', lblAge: 'Возраст:', lblHeight: 'Рост (см):', lblProfWeight: 'Вес (кг):',
-        lblProfCard: 'Банковская карта (только номер):', lblCardSafeHint: '🔒 Указывайте только номер карты/счёта для переводов. Не вводите срок действия и CVV.',
         btnSaveProfile: 'Сохранить профиль', tProfSaved: 'Профиль сохранён! ✅',
         bmiInfo: (v, cat, wNorm) => `ИМТ: <strong>${v}</strong> (${cat})<br>💧 Норма воды в день: <strong>${wNorm} мл</strong> (30 мл/кг)`,
         bmiLow: 'дефицит массы — голодание не рекомендуется', bmiNorm: 'норма', bmiOver: 'избыточный вес', bmiObese: 'ожирение',
@@ -521,7 +517,6 @@
             • <em>Option C (Egg White Omelet):</em> steamed omelet from 2 egg whites + peeled cucumber and fresh greens. Minimal salt from Day 3.</div>`,
         titleProfile: '👤 Personal Profile', lblFirstName: 'First Name:', lblLastName: 'Last Name:', lblEmail: 'Email:',
         lblGender: 'Gender:', optMale: 'Male', optFemale: 'Female', lblAge: 'Age:', lblHeight: 'Height (cm):', lblProfWeight: 'Weight (kg):',
-        lblProfCard: 'Bank Card Number (number only):', lblCardSafeHint: '🔒 Enter card/account number for transfers only. Never store expiry date or CVV.',
         btnSaveProfile: 'Save Profile', tProfSaved: 'Profile saved! ✅',
         bmiInfo: (v, cat, wNorm) => `BMI: <strong>${v}</strong> (${cat})<br>💧 Daily water target: <strong>${wNorm} ml</strong> (30 ml/kg)`,
         bmiLow: 'underweight — fasting not recommended', bmiNorm: 'normal', bmiOver: 'overweight', bmiObese: 'obesity',
@@ -553,7 +548,7 @@
       goalValue: 3, goalUnit: 'days', autoReportShown: false,
       water: 0, waterDate: '', glassMl: 250,
       weights: [], journals: [], history: [],
-      profile: { firstName: '', lastName: '', email: '', gender: 'male', age: '', height: '', weight: '', card: '', bank: '' }
+      profile: { firstName: '', lastName: '', email: '', gender: 'male', age: '', height: '', weight: '', bank: '' }
     };
     let timerInterval = null;
     const t = () => I18N[state.lang] || I18N.ru;
@@ -641,7 +636,7 @@
         titleHelp: L.titleHelp, titleRefeed: L.titleRefeed, titleProfile: L.titleProfile,
         lblFirstName: L.lblFirstName, lblLastName: L.lblLastName, lblEmail: L.lblEmail, lblGender: L.lblGender,
         optMale: L.optMale, optFemale: L.optFemale, lblAge: L.lblAge, lblHeight: L.lblHeight, lblProfWeight: L.lblProfWeight,
-        lblProfCard: L.lblProfCard, lblCardSafeHint: L.lblCardSafeHint, btnSaveProfile: L.btnSaveProfile,
+        btnSaveProfile: L.btnSaveProfile,
         titleJournal: L.titleJournal, lblStatCount: L.lblStatCount, lblStatTotal: L.lblStatTotal, lblStatBest: L.lblStatBest,
         lblChartTitle: L.lblChartTitle, btnExportTxt: L.btnExportTxt, btnExportPdf: L.btnExportPdf,
         lblPastFastTitle: L.lblPastFastTitle, lblPastStart: L.lblPastStart, lblPastEnd: L.lblPastEnd, btnAddPastFast: L.btnAddPastFast,
@@ -669,7 +664,7 @@
     }
     function loadProfileUI() {
       const p = state.profile || {};
-      ['firstName', 'lastName', 'email', 'age', 'height', 'weight', 'card'].forEach(f => {
+      ['firstName', 'lastName', 'email', 'age', 'height', 'weight'].forEach(f => {
         const el = document.getElementById('prof' + f.charAt(0).toUpperCase() + f.slice(1));
         if (el) el.value = p[f] || '';
       });
@@ -698,8 +693,7 @@
         gender: document.getElementById('profGender')?.value || 'male',
         age: document.getElementById('profAge')?.value || '',
         height: document.getElementById('profHeight')?.value || '',
-        weight: document.getElementById('profWeight')?.value || '',
-        card: (document.getElementById('profCard')?.value || '').trim()
+        weight: document.getElementById('profWeight')?.value || ''
       };
       const newW = parseFloat(state.profile.weight);
       if (newW && state.profile.weight !== prevW) state.weights.unshift({ ts: Date.now(), date: fmtEntryTs(Date.now()), val: newW });
@@ -972,7 +966,7 @@
       const lines = [
         'AUTOPHAGY HEALING — REPORT', `Date: ${fmtEntryTs(Date.now())}`,
         `User: ${p.firstName || ''} ${p.lastName || ''} | Age: ${p.age || '-'} | Height: ${p.height || '-'} cm | Weight: ${p.weight || '-'} kg | Water Target: ${getWaterTarget()} ml`,
-        `Bank / Card: ${p.card || '-'}`, '',
+        '',
         `STATISTICS: Fasts: ${hist.length} | Total: ${Math.round(hist.reduce((s, x) => s + x.durSec, 0) / 3600)}h | Best: ${Math.round(hist.reduce((m, x) => Math.max(m, x.durSec), 0) / 3600)}h`, '',
         '--- FASTING HISTORY ---', ...(hist.length ? hist.map(h => `${fmtEntryTs(h.startTs)} - ${fmtEntryTs(h.endTs)} : ${fmtDur(h.durSec, L.dayChar)}`) : ['No records']), '',
         '--- WEIGHT LOG ---', ...(state.weights.length ? state.weights.map(w => `${w.date} : ${w.val} ${L.kg}`) : ['No records']), '',
