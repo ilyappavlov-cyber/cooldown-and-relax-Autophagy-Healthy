@@ -96,6 +96,8 @@
     .theme-journal { background-color: #161412; background-image: linear-gradient(rgba(251,191,36,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(251,191,36,0.05) 1px, transparent 1px), radial-gradient(circle at top right, #451A03 0%, #1C1917 55%, #0C0A09 100%); background-size: 22px 22px, 22px 22px, 100% 100%; }
     .theme-profile { background: radial-gradient(circle at top right, #4C1D95 0%, #2E1065 40%, #0F0722 100%); }
     .theme-settings { background-color: #0F172A; background-image: radial-gradient(rgba(148,163,184,0.12) 1px, transparent 1px), linear-gradient(180deg, #1E293B 0%, #0F172A 100%); background-size: 16px 16px, 100% 100%; }
+    .theme-feedback { background: radial-gradient(circle at top left, #0E7490 0%, #164E63 40%, #082F49 100%); }
+    html.light .theme-feedback { background: radial-gradient(circle at top left, #CFFAFE 0%, #ECFEFF 45%, #F8FAFC 100%); }
     .theme-start { background: radial-gradient(circle at center, #0C4A6E 0%, #0F172A 75%); }
     html.light .theme-refeed { background: radial-gradient(circle at top right, #D1FAE5 0%, #ECFDF5 45%, #F8FAFC 100%); }
     html.light .theme-help { background: radial-gradient(circle at top left, #DBEAFE 0%, #EFF6FF 45%, #F8FAFC 100%); }
@@ -196,6 +198,8 @@
     <button type="button" id="navRefeed" class="nav-pill" onclick="openModal('modalRefeed')">🥗 Выход</button>
     <button type="button" id="navHelp" class="nav-pill" onclick="openModal('modalHelp')">ℹ️ Справка</button>
     <button type="button" id="navJournal" class="nav-pill" onclick="openJournalModal()">📓 Дневник</button>
+    <button type="button" id="navFeedback" class="nav-pill" onclick="openModal('modalFeedback')">💬 Связь</button>
+  </div>
   </div>
   <div class="disclaimer-mini" id="lblDisclaimer">⚕️ Информационный инструмент (18+). Перед голоданием >24 ч. проконсультируйтесь с врачом.</div>
   <div id="modalStart" class="modal">
@@ -327,13 +331,9 @@
         <button type="button" id="btnResetWater" class="btn small outline" onclick="appResetWater()">Сбросить воду</button>
         <button type="button" id="btnResetAll" class="btn small stop" onclick="appResetAll()">Сбросить всё</button>
       </div>
-      <div class="item-box">
-        <strong id="titleSupport" style="color:var(--accent); display:block; margin-bottom:4px;">❤️ Обратная связь и поддержка</strong>
-        <p id="descSupport" style="margin:0 0 8px 0; color:var(--modal-sub-text); font-size:11.5px;">Есть идеи по улучшению или хотите отблагодарить разработчика? Выберите удобный способ:</p>
-        <div class="grid-2" style="margin-bottom: 8px;">
-          <a id="linkTg" href="https://t.me" target="_blank" class="btn small outline">✈️ Telegram</a>
-          <a id="linkMail" href="mailto:developer@example.com" class="btn small outline">✉️ Email</a>
-        </div>
+        <div class="item-box">
+        <strong id="titleSupport" style="color:var(--accent); display:block; margin-bottom:4px;">❤️ Поддержка проекта</strong>
+        <p id="descSupport" style="margin:0 0 8px 0; color:var(--modal-sub-text); font-size:11.5px;">Хотите отблагодарить разработчика? Выберите удобный способ:</p>
         <div style="margin-bottom: 8px;">
           <a id="linkBoosty" href="https://boosty.to" target="_blank" class="btn small gold">⚡ Boosty</a>
         </div>
@@ -343,6 +343,16 @@
         <div class="crypto-row"><span id="addrUsdt" class="crypto-addr">TYourUSDTWalletAddressHere123456</span><button type="button" class="btn small" style="width:auto; padding:5px 8px;" onclick="copyCrypto('addrUsdt')">📋</button></div>
         <label class="field-lbl">TON Wallet:</label>
         <div class="crypto-row"><span id="addrTon" class="crypto-addr">UQYourTONWalletAddressHere123456</span><button type="button" class="btn small" style="width:auto; padding:5px 8px;" onclick="copyCrypto('addrTon')">📋</button></div>
+      </div>
+    </div>
+  </div>
+    <div id="modalFeedback" class="modal">
+    <div class="modal-body theme-feedback">
+      <div class="modal-header"><h2 id="titleFeedback">💬 Обратная связь</h2><button type="button" class="close-btn" onclick="closeModals()">✕</button></div>
+      <p id="descFeedback" style="margin:0 0 12px 0; color:var(--modal-sub-text); font-size:12.5px; line-height:1.4;">Есть вопросы, идеи по улучшению приложения или нашли ошибку? Напишите разработчику удобным способом:</p>
+      <div class="grid-2">
+        <a id="linkTg" href="https://t.me" target="_blank" class="btn small outline">✈️ Telegram</a>
+        <a id="linkMail" href="mailto:developer@example.com" class="btn small outline">✉️ Email</a>
       </div>
     </div>
   </div>
@@ -384,7 +394,7 @@
         waterLbl: (c, u) => `💧 Вода: <span id="waterCount">${c}</span> ${u}`, unitGlass: 'стак.', unitMl: 'мл',
         addWater: '+ 1 стакан', share: '📤 Поделиться',
         alert: '⚠️ <strong>Осторожно при подъеме:</strong> Возможен скачок давления. Вставайте медленно (посидите 10–15 сек).',
-        navRefeed: '🥗 Выход', navHelp: 'ℹ️ Справка', navJournal: '📓 Дневник', navProfile: '👤 Профиль', navSettings: '⚙️ Настройки',
+        navRefeed: '🥗 Выход', navHelp: 'ℹ️ Справка', navJournal: '📓 Дневник', navFeedback: '💬 Связь', navProfile: '👤 Профиль', navSettings: '⚙️ Настройки',
         disc: '⚕️ Информационный инструмент (18+). Перед голоданием >24 ч. проконсультируйтесь с врачом.',
         titleHelp: 'ℹ️ Справка: Фазы и активность',
         helpHtml: `
@@ -446,7 +456,8 @@
         lblFontSize: 'Размер текста:', optSizeSm: 'Стандартный', optSizeMd: 'Средний (+)', optSizeLg: 'Крупный (++)',
         lblGlass: 'Стакан (мл):', resetWater: 'Сбросить воду', resetAll: 'Сбросить всё',
         btnBackupJson: '💾 Бэкап JSON', btnRestoreJson: '📂 Восстановить', tBackupDone: 'Файл бэкапа скачан! 💾', tRestoreDone: 'Данные восстановлены! ✅', tRestoreErr: 'Неверный формат файла бэкапа',
-        titleSupport: '❤️ Обратная связь и поддержка', descSupport: 'Есть идеи по улучшению или хотите отблагодарить разработчика? Выберите удобный способ:',
+        titleFeedback: '💬 Обратная связь', descFeedback: 'Есть вопросы, идеи по улучшению приложения или нашли ошибку? Напишите разработчику удобным способом:',
+        titleSupport: '❤️ Поддержка проекта', descSupport: 'Хотите отблагодарить разработчика? Выберите удобный способ:',
         lblDevCard: 'Банковская карта (для донатов):', tStart: 'Старт! 💪', tStop: 'Голодание сохранено в историю! 📜', tWater: '+1 стакан 💧', tWaterReset: 'Сброшено', tCopied: 'Скопировано в буфер!',
         cStop: 'Завершить голодание и сохранить в историю?', cReset: 'Удалить все данные?', cDeleteItem: 'Удалить эту запись?', dayChar: 'д', hrChar: 'ч',
         shareTxt: (t, r, ml, norm) => `Autophagy Healing: ${t} (${r}). Вода: ${ml}/${norm} мл 💧`,
@@ -471,7 +482,7 @@
         waterLbl: (c, u) => `💧 Water: <span id="waterCount">${c}</span> ${u}`, unitGlass: 'glasses', unitMl: 'ml',
         addWater: '+ 1 glass', share: '📤 Share',
         alert: '⚠️ <strong>Stand up carefully:</strong> Blood pressure may drop. Rise slowly (sit 10–15 sec).',
-        navRefeed: '🥗 Refeed', navHelp: 'ℹ️ Guide', navJournal: '📓 Log', navProfile: '👤 Profile', navSettings: '⚙️ Settings',
+        navRefeed: '🥗 Refeed', navHelp: 'ℹ️ Guide', navJournal: '📓 Log', navFeedback: '💬 Feedback', navProfile: '👤 Profile', navSettings: '⚙️ Settings',
         disc: '⚕️ Informational tool (18+). Consult a doctor before fasting >24h.',
         titleHelp: 'ℹ️ Guide: Phases & Activity',
         helpHtml: `
@@ -533,7 +544,8 @@
         lblFontSize: 'Text Size:', optSizeSm: 'Standard', optSizeMd: 'Medium (+)', optSizeLg: 'Large (++)',
         lblGlass: 'Glass (ml):', resetWater: 'Reset water', resetAll: 'Reset all',
         btnBackupJson: '💾 Backup JSON', btnRestoreJson: '📂 Restore', tBackupDone: 'Backup file downloaded! 💾', tRestoreDone: 'Data restored! ✅', tRestoreErr: 'Invalid backup file',
-        titleSupport: '❤️ Feedback & Support', descSupport: 'Have ideas to improve the app or want to support the developer? Choose an option below:',
+        titleFeedback: '💬 Feedback', descFeedback: 'Have questions, ideas to improve the app, or found a bug? Contact the developer below:',
+        titleSupport: '❤️ Support Project', descSupport: 'Want to support the developer? Choose a convenient option below:',
         lblDevCard: 'Bank Card (Donations):', tStart: 'Started! 💪', tStop: 'Fast saved to history! 📜', tWater: '+1 glass 💧', tWaterReset: 'Reset', tCopied: 'Copied to clipboard!',
         cStop: 'End current fast and save to history?', cReset: 'Delete all data?', cDeleteItem: 'Delete this entry?', dayChar: 'd', hrChar: 'h',
         shareTxt: (t, r, ml, norm) => `Autophagy Healing: ${t} (${r}). Water: ${ml}/${norm} ml 💧`,
@@ -632,7 +644,7 @@
         scriptureBar: L.scripture, lblGoal: L.goal, optUnitDays: L.unitDays, optUnitHours: L.unitHours,
         btnEditStart: L.editStart, titleStart: L.titleStart, lblStartHint: L.lblStartHint, btnSaveStart: L.btnSaveStart,
         btnAddWater: L.addWater, btnShare: L.share, navRefeed: L.navRefeed, navHelp: L.navHelp,
-        navJournal: L.navJournal, navProfile: L.navProfile, navSettings: L.navSettings, lblDisclaimer: L.disc,
+        navJournal: L.navJournal, navFeedback: L.navFeedback, navProfile: L.navProfile, navSettings: L.navSettings, lblDisclaimer: L.disc,
         titleHelp: L.titleHelp, titleRefeed: L.titleRefeed, titleProfile: L.titleProfile,
         lblFirstName: L.lblFirstName, lblLastName: L.lblLastName, lblEmail: L.lblEmail, lblGender: L.lblGender,
         optMale: L.optMale, optFemale: L.optFemale, lblAge: L.lblAge, lblHeight: L.lblHeight, lblProfWeight: L.lblProfWeight,
@@ -647,7 +659,7 @@
         lblFontSize: L.lblFontSize, optSizeSm: L.optSizeSm, optSizeMd: L.optSizeMd, optSizeLg: L.optSizeLg,
         lblGlass: L.lblGlass, btnResetWater: L.resetWater, btnResetAll: L.resetAll,
         btnBackupJson: L.btnBackupJson, btnRestoreJson: L.btnRestoreJson,
-        titleSupport: L.titleSupport, descSupport: L.descSupport, lblDevCard: L.lblDevCard,
+        titleFeedback: L.titleFeedback, descFeedback: L.descFeedback, titleSupport: L.titleSupport, descSupport: L.descSupport, lblDevCard: L.lblDevCard,
         titleReportModal: L.titleReportModal, btnPrintReport: L.btnPrintReport
       };
       Object.keys(map).forEach(k => { const el = document.getElementById(k); if (el) el.innerText = map[k]; });
