@@ -205,6 +205,7 @@
     <button type="button" id="navJournal" class="nav-pill" onclick="openJournalModal()">📓 Дневник</button>
     <button type="button" id="navFeedback" class="nav-pill" onclick="openModal('modalFeedback')">💬 Связь</button>
     <button type="button" id="btnShare" class="nav-pill" onclick="appShare()">📤 Поделиться</button>
+    <button type="button" id="navSupport" class="nav-pill" onclick="openModal('modalSupport')">💛 Поддержка</button>
   </div>
   </div>
   <div class="disclaimer-mini" id="lblDisclaimer">⚕️ Информационный инструмент (18+). Перед голоданием >24 ч. проконсультируйтесь с врачом.</div>
@@ -336,20 +337,22 @@
       <div class="grid-2" style="margin-bottom: 10px;">
         <button type="button" id="btnResetWater" class="btn small outline" onclick="appResetWater()">Сбросить воду</button>
         <button type="button" id="btnResetAll" class="btn small stop" onclick="appResetAll()">Сбросить всё</button>
+      </div>  
+    </div>
+  </div>
+    <div id="modalSupport" class="modal">
+    <div class="modal-body theme-feedback">
+      <div class="modal-header"><h2 id="titleSupport">❤️ Поддержка проекта</h2><button type="button" class="close-btn" onclick="closeModals()">✕</button></div>
+      <p id="descSupport" style="margin:0 0 8px 0; color:var(--modal-sub-text); font-size:11.5px;">Хотите отблагодарить разработчика? Выберите удобный способ:</p>
+      <div style="margin-bottom: 8px;">
+        <a id="linkBoosty" href="https://boosty.to" target="_blank" class="btn small gold">⚡ Boosty</a>
       </div>
-        <div class="item-box">
-        <strong id="titleSupport" style="color:var(--accent); display:block; margin-bottom:4px;">❤️ Поддержка проекта</strong>
-        <p id="descSupport" style="margin:0 0 8px 0; color:var(--modal-sub-text); font-size:11.5px;">Хотите отблагодарить разработчика? Выберите удобный способ:</p>
-        <div style="margin-bottom: 8px;">
-          <a id="linkBoosty" href="https://boosty.to" target="_blank" class="btn small gold">⚡ Boosty</a>
-        </div>
-        <label id="lblDevCard" class="field-lbl">Банковская карта (для донатов):</label>
-        <div class="crypto-row"><span id="addrCard" class="crypto-addr">2200 0000 0000 0000</span><button type="button" class="btn small" style="width:auto; padding:5px 8px;" onclick="copyCrypto('addrCard')">📋</button></div>
-        <label class="field-lbl">USDT (ERC20):</label>
-        <div class="crypto-row"><span id="addrUsdt" class="crypto-addr">TYourUSDTWalletAddressHere123456</span><button type="button" class="btn small" style="width:auto; padding:5px 8px;" onclick="copyCrypto('addrUsdt')">📋</button></div>
-        <label class="field-lbl">TON Wallet:</label>
-        <div class="crypto-row"><span id="addrTon" class="crypto-addr">UQYourTONWalletAddressHere123456</span><button type="button" class="btn small" style="width:auto; padding:5px 8px;" onclick="copyCrypto('addrTon')">📋</button></div>
-      </div>
+      <label id="lblDevCard" class="field-lbl">Банковская карта (для донатов):</label>
+      <div class="crypto-row"><span id="addrCard" class="crypto-addr">2200 0000 0000 0000</span><button type="button" class="btn small" style="width:auto; padding:5px 8px;" onclick="copyCrypto('addrCard')">📋</button></div>
+      <label class="field-lbl">USDT (ERC20):</label>
+      <div class="crypto-row"><span id="addrUsdt" class="crypto-addr">TYourUSDTWalletAddressHere123456</span><button type="button" class="btn small" style="width:auto; padding:5px 8px;" onclick="copyCrypto('addrUsdt')">📋</button></div>
+      <label class="field-lbl">TON Wallet:</label>
+      <div class="crypto-row"><span id="addrTon" class="crypto-addr">UQYourTONWalletAddressHere123456</span><button type="button" class="btn small" style="width:auto; padding:5px 8px;" onclick="copyCrypto('addrTon')">📋</button></div>
     </div>
   </div>
     <div id="modalFeedback" class="modal">
