@@ -198,17 +198,18 @@
       <button type="button" id="btnAddWater" class="btn small" onclick="appWater()">+ 1 стакан</button>
     </div>
   </div>
-  <div class="alert-mini" id="lblAlert">⚠️ <strong>Осторожно при подъеме:</strong> Возможен скачок давления. Вставайте медленно (посидите 10–15 сек).</div>
-  <div class="nav-grid">
+    <div class="nav-grid">
     <button type="button" id="navRefeed" class="nav-pill" onclick="openModal('modalRefeed')">🥗 Выход</button>
     <button type="button" id="navHelp" class="nav-pill" onclick="openModal('modalHelp')">ℹ️ Справка</button>
     <button type="button" id="navJournal" class="nav-pill" onclick="openJournalModal()">📓 Дневник</button>
     <button type="button" id="navFeedback" class="nav-pill" onclick="openModal('modalFeedback')">💬 Связь</button>
     <button type="button" id="btnShare" class="nav-pill" onclick="appShare()">📤 Поделиться</button>
-    <button type="button" id="navSupport" class="nav-pill" onclick="openModal('modalSupport')">💛 Поддержка</button>
+    <button type="button" id="navSupport" class="nav-pill" onclick="openModal('modalSupport')">❤️ Поддержка</button>
   </div>
+  <div id="lblAlert" class="alert-box" style="margin-top:10px;">
+    ⚠️ <strong>Осторожно при подъеме:</strong> Возможен скачок давления. Вставайте медленно (посидите 10–15 сек).<br>
+    <span style="display:block; margin-top:6px;">⚕️ Приложение не является медицинским и используется исключительно в информационных целях (18+). Перед голоданием более 24 ч. проконсультируйтесь с врачом.</span>
   </div>
-  <div class="disclaimer-mini" id="lblDisclaimer">⚕️ Информационный инструмент (18+). Перед голоданием >24 ч. проконсультируйтесь с врачом.</div>
   <div id="modalStart" class="modal">
     <div class="modal-body theme-start">
       <div class="modal-header"><h2 id="titleStart">🕒 Время начала голодания</h2><button type="button" class="close-btn" onclick="closeModals()">✕</button></div>
@@ -402,7 +403,7 @@
         p7: 'Фаза 7 (72+ ч): Иммунная перезагрузка',
         waterLbl: (c, u) => `💧 Вода: <span id="waterCount">${c}</span> ${u}`, unitGlass: 'стак.', unitMl: 'мл',
         addWater: '+ 1 стакан', share: '📤 Поделиться',
-        alert: '⚠️ <strong>Осторожно при подъеме:</strong> Возможен скачок давления. Вставайте медленно (посидите 10–15 сек).',
+        alert: '⚠️ <strong>Осторожно при подъеме:</strong> Возможен скачок давления. Вставайте медленно (посидите 10–15 сек).<br><span style="display:block; margin-top:6px;">⚕️ Приложение не является медицинским и используется исключительно в информационных целях (18+). Перед голоданием более 24 ч. проконсультируйтесь с врачом.</span>',
         navRefeed: '🥗 Выход', navHelp: 'ℹ️ Справка', navJournal: '📓 Дневник', navFeedback: '💬 Связь', navSupport: '❤️ Поддержка', navProfile: '👤 Профиль', navSettings: '⚙️ Настройки',
         disc: '⚕️ Информационный инструмент (18+). Перед голоданием >24 ч. проконсультируйтесь с врачом.',
         titleHelp: 'ℹ️ Справка: Фазы и активность',
@@ -490,7 +491,7 @@
         p7: 'Phase 7 (72h+): Immune Reset',
         waterLbl: (c, u) => `💧 Water: <span id="waterCount">${c}</span> ${u}`, unitGlass: 'glasses', unitMl: 'ml',
         addWater: '+ 1 glass', share: '📤 Share',
-        alert: '⚠️ <strong>Stand up carefully:</strong> Blood pressure may drop. Rise slowly (sit 10–15 sec).',
+        alert: '⚠️ <strong>Caution when standing up:</strong> Blood pressure may fluctuate. Stand up slowly (sit for 10–15 sec).<br><span style="display:block; margin-top:6px;">⚕️ This app is not a medical device and is intended for informational purposes only (18+). Consult a doctor before fasting for more than 24 hours.</span>',
         navRefeed: '🥗 Refeed', navHelp: 'ℹ️ Guide', navJournal: '📓 Journal', navFeedback: '💬 Contact', navSupport: '❤️ Support', navProfile: '👤 Profile', navSettings: '⚙️ Settings',
         disc: '⚕️ Informational tool (18+). Consult a doctor before fasting >24h.',
         titleHelp: 'ℹ️ Guide: Phases & Activity',
@@ -677,7 +678,7 @@
         scriptureBar: L.scripture, lblGoal: L.goal, optUnitDays: L.unitDays, optUnitHours: L.unitHours,
         btnEditStart: L.editStart, titleStart: L.titleStart, lblStartHint: L.lblStartHint, btnSaveStart: L.btnSaveStart,
         btnAddWater: L.addWater, btnShare: L.share, navRefeed: L.navRefeed, navHelp: L.navHelp,
-        navJournal: L.navJournal, navFeedback: L.navFeedback, navSupport: L.navSupport, navProfile: L.navProfile, navSettings: L.navSettings, lblDisclaimer: L.disc,
+        navJournal: L.navJournal, navFeedback: L.navFeedback, navSupport: L.navSupport, navProfile: L.navProfile, navSettings: L.navSettings,
         titleHelp: L.titleHelp, titleRefeed: L.titleRefeed, titleProfile: L.titleProfile,
         lblFirstName: L.lblFirstName, lblLastName: L.lblLastName, lblEmail: L.lblEmail, lblGender: L.lblGender,
         optMale: L.optMale, optFemale: L.optFemale, lblAge: L.lblAge, lblHeight: L.lblHeight, lblProfWeight: L.lblProfWeight,
