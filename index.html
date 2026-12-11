@@ -668,6 +668,8 @@
       const today = getTodayKey();
       if (state.waterDate && state.waterDate !== today) state.water = 0;
       state.waterDate = today;
+      if (state.electroDate && state.electroDate !== today) state.electro = 0;
+      state.electroDate = today;
     }
     function drawDialTicks() {
       const g = document.getElementById('dialTicks'); if (!g) return;
@@ -906,9 +908,24 @@
       metaElectroEl.innerText = h >= 24 ? L.electroWarn : L.electroOk;
       metaElectroEl.style.color = h >= 24 ? 'var(--strip-strong)' : '';
     }
+        function getElectroTarget() {
+      const elapsedH = (state.isRunning && state.startTime) ? (Date.now() - state.startTime) / 3600000 : 0;
+      return elapsedH >= 24 ? 3 : 2;
+    }
     function appWater() { checkWaterDayReset(); state.water++; appSave(); showToast(t().tWater); }
     function appResetWater() { state.water = 0; state.waterDate = getTodayKey(); appSave(); showToast(t().tWaterReset); }
-    function updateWaterUI() { checkWaterDayReset(); const L = t(); document.getElementById('lblWaterTitle').innerHTML = L.waterLbl(state.water, L.unitGlass); document.getElementById('waterMl').innerText = `${state.water * state.glassMl} / ${getWaterTarget()} ${L.unitMl}`; }
+    function appElectro() { checkWaterDayReset(); state.electro = (state.electro || 0) + 1; appSave(); showToast(t().tElectro); }
+    function appResetElectro() { state.electro = 0; state.electroDate = getTodayKey(); appSave(); showToast(t().tElectroReset); }
+    function updateWaterUI() {
+      checkWaterDayReset();
+      const L = t();
+      document.getElementById('lblWaterTitle').innerHTML = L.waterLbl(state.water, L.unitGlass);
+      document.getElementById('waterMl').innerText = `${state.water * state.glassMl} / ${getWaterTarget()} ${L.unitMl}`;
+      const elTitle = document.getElementById('lblElectroTitle');
+      const elGoal = document.getElementById('electroGoalTxt');
+      if (elTitle) elTitle.innerHTML = L.electroLbl(state.electro || 0, L.unitDose);
+      if (elGoal) elGoal.innerText = `${state.electro || 0} / ${getElectroTarget()} ${L.unitDose}`;
+    }
     function appShare() {
       const L = t(), txt = L.shareTxt(document.getElementById('timerText').innerText, document.getElementById('remainText').innerText, state.water * state.glassMl, getWaterTarget());
       if (navigator.share) navigator.share({ title: 'Autophagy Healing', text: txt }).catch(() => {});
