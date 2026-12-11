@@ -189,13 +189,22 @@
       <button type="button" id="btnEditStart" class="btn outline" onclick="openStartModal()">🕒 Старт</button>
     </div>
   </div>
-  <div class="card">
+    <div class="card">
     <div class="row" style="justify-content: space-between; margin-bottom: 6px;">
       <span style="font-size: 13px; font-weight: 700;" id="lblWaterTitle">💧 Вода: <span id="waterCount">0</span> стак.</span>
       <span style="font-size: 12px; color: var(--accent); font-weight: 600;" id="waterMl">0 / 2000 мл</span>
     </div>
     <div class="row">
-      <button type="button" id="btnAddWater" class="btn small" onclick="appWater()">+ 1 стакан</button>
+      <button type="button" id="btnAddWater" class="btn small" style="flex: 1;" onclick="appWater()">+ 1 стакан</button>
+      <select id="glassSize" onchange="appSave()" aria-label="Glass size" style="width: auto; padding: 7px 6px; border-radius: 10px; border: 1px solid var(--border); background: var(--input-bg); color: var(--accent); font-weight: 700; font-size: 12px; cursor: pointer;">
+        <option value="150">150 мл</option>
+        <option value="200">200 мл</option>
+        <option value="250" selected>250 мл</option>
+        <option value="300">300 мл</option>
+        <option value="350">350 мл</option>
+        <option value="500">500 мл</option>
+      </select>
+      <button type="button" id="btnResetWater" class="btn small outline" style="width: auto; padding: 7px 10px;" onclick="appResetWater()">↺</button>
     </div>
   </div>
     <div class="nav-grid">
@@ -328,16 +337,12 @@
           </select>
         </div>
       </div>
-      <label id="lblGlass" class="field-lbl">Объем стакана (мл):</label>
-      <input type="number" id="glassSize" class="field" value="250" onchange="appSave()" />
-      <div class="grid-2" style="margin-bottom: 8px;">
+       <div class="grid-2" style="margin-bottom: 8px;">
         <button type="button" id="btnBackupJson" class="btn small outline" onclick="exportBackupJson()">💾 Бэкап JSON</button>
         <button type="button" id="btnRestoreJson" class="btn small outline" onclick="document.getElementById('importFile').click()">📂 Восстановить</button>
         <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackupJson(event)" />
       </div>
-      <div class="grid-2" style="margin-bottom: 10px;">
-        <button type="button" id="btnResetWater" class="btn small outline" onclick="appResetWater()">Сбросить воду</button>
-        <button type="button" id="btnResetAll" class="btn small stop" onclick="appResetAll()">Сбросить всё</button>
+      <button type="button" id="btnResetAll" class="btn small stop" style="margin-bottom: 10px;" onclick="appResetAll()">Сбросить всё</button>
       </div>  
     </div>
   </div>
@@ -691,7 +696,7 @@
         titleSettings: L.titleSettings, lblTheme: L.lblTheme, optThemeDark: L.optThemeDark, optThemeLight: L.optThemeLight, optThemeAuto: L.optThemeAuto,
         lblFontFamily: L.lblFontFamily, optFontSystem: L.optFontSystem, optFontSerif: L.optFontSerif, optFontMono: L.optFontMono, optFontRounded: L.optFontRounded,
         lblFontSize: L.lblFontSize, optSizeSm: L.optSizeSm, optSizeMd: L.optSizeMd, optSizeLg: L.optSizeLg,
-        lblGlass: L.lblGlass, btnResetWater: L.resetWater, btnResetAll: L.resetAll,
+        lblGlass: L.lblGlass, btnResetAll: L.resetAll,
         btnBackupJson: L.btnBackupJson, btnRestoreJson: L.btnRestoreJson,
         titleFeedback: L.titleFeedback, descFeedback: L.descFeedback, titleSupport: L.titleSupport, descSupport: L.descSupport, lblDevCard: L.lblDevCard,
         titleReportModal: L.titleReportModal, btnPrintReport: L.btnPrintReport
@@ -707,6 +712,13 @@
       const wInp = document.getElementById('weightInput'); if (wInp) wInp.placeholder = L.phWeight;
       const jInp = document.getElementById('journalInput'); if (jInp) jInp.placeholder = L.phNote;
       updateBmiPreview();
+      const rWaterBtn = document.getElementById('btnResetWater');
+      if (rWaterBtn) rWaterBtn.innerText = '↺ ' + L.resetWater;
+      const gSel = document.getElementById('glassSize');
+      if (gSel) {
+        Array.from(gSel.options).forEach(opt => {
+          opt.text = `${opt.value} ${L.unitMl}`;
+        });
     }
     function loadProfileUI() {
       const p = state.profile || {};
