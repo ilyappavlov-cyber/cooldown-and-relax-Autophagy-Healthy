@@ -469,7 +469,7 @@
         titleSettings: '⚙️ Настройки', lblTheme: 'Тема оформления:', optThemeDark: '🌙 Тёмная', optThemeLight: '☀️ Светлая', optThemeAuto: '🌓 Авто (по времени суток)',
         lblFontFamily: 'Шрифт:', optFontSystem: 'Системный', optFontSerif: 'С засечками (Serif)', optFontMono: 'Моноширинный', optFontRounded: 'Округлый',
         lblFontSize: 'Размер текста:', optSizeSm: 'Стандартный', optSizeMd: 'Средний (+)', optSizeLg: 'Крупный (++)',
-        lblGlass: 'Стакан (мл):', resetWater: 'Сбросить воду', resetAll: 'Сбросить всё',
+        lblGlass: 'Стакан (мл):', resetWater: 'Сброс', resetAll: 'Сбросить всё',
         btnBackupJson: '💾 Бэкап JSON', btnRestoreJson: '📂 Восстановить', tBackupDone: 'Файл бэкапа скачан! 💾', tRestoreDone: 'Данные восстановлены! ✅', tRestoreErr: 'Неверный формат файла бэкапа',
         titleFeedback: '💬 Обратная связь', descFeedback: 'Есть вопросы, идеи по улучшению приложения или нашли ошибку? Напишите разработчику удобным способом:',
         titleSupport: '❤️ Поддержка проекта', descSupport: 'Хотите отблагодарить разработчика? Выберите удобный способ:',
@@ -557,7 +557,7 @@
         titleSettings: '⚙️ Settings', lblTheme: 'App Theme:', optThemeDark: '🌙 Dark', optThemeLight: '☀️ Light', optThemeAuto: '🌓 Auto (Day / Night)',
         lblFontFamily: 'Font:', optFontSystem: 'System', optFontSerif: 'Serif', optFontMono: 'Monospace', optFontRounded: 'Rounded',
         lblFontSize: 'Text Size:', optSizeSm: 'Standard', optSizeMd: 'Medium (+)', optSizeLg: 'Large (++)',
-        lblGlass: 'Glass (ml):', resetWater: 'Reset water', resetAll: 'Reset all',
+        lblGlass: 'Glass (ml):', resetWater: 'Reset', resetAll: 'Reset all',
         btnBackupJson: '💾 Backup JSON', btnRestoreJson: '📂 Restore', tBackupDone: 'Backup file downloaded! 💾', tRestoreDone: 'Data restored! ✅', tRestoreErr: 'Invalid backup file',
         titleFeedback: '💬 Feedback', descFeedback: 'Have questions, ideas to improve the app, or found a bug? Contact the developer below:',
         titleSupport: '❤️ Support Project', descSupport: 'Want to support the developer? Choose a convenient option below:',
@@ -719,6 +719,7 @@
         Array.from(gSel.options).forEach(opt => {
           opt.text = `${opt.value} ${L.unitMl}`;
         });
+      }
     }
     function loadProfileUI() {
       const p = state.profile || {};
