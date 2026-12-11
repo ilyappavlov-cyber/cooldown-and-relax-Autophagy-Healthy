@@ -194,6 +194,22 @@
       <span style="font-size: 13px; font-weight: 700;" id="lblWaterTitle">💧 Вода: <span id="waterCount">0</span> стак.</span>
       <span style="font-size: 12px; color: var(--accent); font-weight: 600;" id="waterMl">0 / 2000 мл</span>
     </div>
+        <div class="card">
+    <div class="row" style="justify-content: space-between; margin-bottom: 6px;">
+      <span style="font-size: 13px; font-weight: 700;" id="lblElectroTitle">🧂 Электролиты: <span id="electroCount">0</span> порц.</span>
+      <span style="font-size: 12px; color: var(--strip-strong); font-weight: 600;" id="electroGoalTxt">0 / 2 порц.</span>
+    </div>
+    <div class="row">
+      <button type="button" id="btnAddElectro" class="btn small" style="flex: 1;" onclick="appElectro()">+ 1 порция</button>
+      <select id="electroType" onchange="appSave()" aria-label="Electrolyte type" style="width: auto; max-width: 115px; padding: 7px 6px; border-radius: 10px; border: 1px solid var(--border); background: var(--input-bg); color: var(--strip-strong); font-weight: 700; font-size: 11.5px; cursor: pointer;">
+        <option value="salt" id="optElSalt">Соль 1г (Na)</option>
+        <option value="mix" id="optElMix" selected>Na + K + Mg</option>
+        <option value="mg" id="optElMg">Магний 200мг</option>
+        <option value="pack" id="optElPack">1 пакетик</option>
+      </select>
+      <button type="button" id="btnResetElectro" class="btn small outline" style="width: auto; padding: 7px 10px;" onclick="appResetElectro()">↺</button>
+    </div>
+  </div>
     <div class="row">
       <button type="button" id="btnAddWater" class="btn small" style="flex: 1;" onclick="appWater()">+ 1 стакан</button>
       <select id="glassSize" onchange="appSave()" aria-label="Glass size" style="width: auto; padding: 7px 6px; border-radius: 10px; border: 1px solid var(--border); background: var(--input-bg); color: var(--accent); font-weight: 700; font-size: 12px; cursor: pointer;">
@@ -408,6 +424,10 @@
         p7: 'Фаза 7 (72+ ч): Иммунная перезагрузка',
         waterLbl: (c, u) => `💧 Вода: <span id="waterCount">${c}</span> ${u}`, unitGlass: 'стак.', unitMl: 'мл',
         addWater: '+ 1 стакан', share: '📤 Поделиться',
+        electroLbl: (c, u) => `🧂 Электролиты: <span id="electroCount">${c}</span> ${u}`, unitDose: 'порц.',
+        addElectro: '+ 1 порция', resetElectro: 'Сброс',
+        elSalt: 'Соль 1г (Na)', elMix: 'Na + K + Mg', elMg: 'Магний 200мг', elPack: '1 пакетик',
+        tElectro: '+1 порция электролитов 🧂', tElectroReset: 'Электролиты сброшены',
         alert: '⚠️ <strong>Осторожно при подъеме:</strong> Возможен скачок давления. Вставайте медленно (посидите 10–15 сек).<br><span style="display:block; margin-top:6px;">⚕️ Приложение не является медицинским и используется исключительно в информационных целях (18+). Перед голоданием более 24 ч. проконсультируйтесь с врачом.</span>',
         navRefeed: '🥗 Выход', navHelp: 'ℹ️ Справка', navJournal: '📓 Дневник', navFeedback: '💬 Связь', navSupport: '❤️ Поддержка', navProfile: '👤 Профиль', navSettings: '⚙️ Настройки',
         disc: '⚕️ Информационный инструмент (18+). Перед голоданием >24 ч. проконсультируйтесь с врачом.',
@@ -496,6 +516,10 @@
         p7: 'Phase 7 (72h+): Immune Reset',
         waterLbl: (c, u) => `💧 Water: <span id="waterCount">${c}</span> ${u}`, unitGlass: 'glasses', unitMl: 'ml',
         addWater: '+ 1 glass', share: '📤 Share',
+        electroLbl: (c, u) => `🧂 Electrolytes: <span id="electroCount">${c}</span> ${u}`, unitDose: 'doses',
+        addElectro: '+ 1 dose', resetElectro: 'Reset',
+        elSalt: 'Salt 1g (Na)', elMix: 'Na + K + Mg', elMg: 'Magnesium 200mg', elPack: '1 packet',
+        tElectro: '+1 electrolyte dose 🧂', tElectroReset: 'Electrolytes reset',
         alert: '⚠️ <strong>Caution when standing up:</strong> Blood pressure may fluctuate. Stand up slowly (sit for 10–15 sec).<br><span style="display:block; margin-top:6px;">⚕️ This app is not a medical device and is intended for informational purposes only (18+). Consult a doctor before fasting for more than 24 hours.</span>',
         navRefeed: '🥗 Refeed', navHelp: 'ℹ️ Guide', navJournal: '📓 Journal', navFeedback: '💬 Contact', navSupport: '❤️ Support', navProfile: '👤 Profile', navSettings: '⚙️ Settings',
         disc: '⚕️ Informational tool (18+). Consult a doctor before fasting >24h.',
@@ -574,6 +598,7 @@
       lang: 'ru', theme: 'auto', fontFamily: 'system', fontSize: 'sm', isRunning: false, startTime: null,
       goalValue: 3, goalUnit: 'days', autoReportShown: false,
       water: 0, waterDate: '', glassMl: 250,
+      electro: 0, electroDate: '', electroType: 'mix',
       weights: [], journals: [], history: [],
       profile: { firstName: '', lastName: '', email: '', gender: 'male', age: '', height: '', weight: '', bank: '' }
     };
@@ -718,6 +743,12 @@
       if (gSel) {
         Array.from(gSel.options).forEach(opt => {
           opt.text = `${opt.value} ${L.unitMl}`;
+      const elBtn = document.getElementById('btnAddElectro');
+      if (elBtn) elBtn.innerText = L.addElectro;
+      const rElBtn = document.getElementById('btnResetElectro');
+      if (rElBtn) rElBtn.innerText = '↺ ' + L.resetElectro;
+      const elMap = { optElSalt: L.elSalt, optElMix: L.elMix, optElMg: L.elMg, optElPack: L.elPack };
+      Object.keys(elMap).forEach(k => { const o = document.getElementById(k); if (o) o.text = elMap[k]; });
         });
       }
     }
@@ -769,13 +800,15 @@
       }
       if (!Array.isArray(state.history)) state.history = [];
       checkWaterDayReset();
-        document.getElementById('themeSelect').value = state.theme || 'auto';
+      document.getElementById('themeSelect').value = state.theme || 'auto';
       document.getElementById('langSelect').value = state.lang;
       document.getElementById('fontFamilySelect').value = state.fontFamily || 'system';
       document.getElementById('fontSizeSelect').value = state.fontSize || 'sm';
       document.getElementById('goalValue').value = state.goalValue || 3;
       document.getElementById('goalUnit').value = state.goalUnit || 'days';
       document.getElementById('glassSize').value = state.glassMl;
+      const elTypeEl = document.getElementById('electroType');
+      if (elTypeEl) elTypeEl.value = state.electroType || 'mix';
       applyTheme(); applyTypography(); loadProfileUI(); applyLang(); updateWaterUI(); renderLists();
       if (state.isRunning && state.startTime) startTimerLoop();
       updateTimerUI();
@@ -789,6 +822,8 @@
       state.goalValue = Math.max(1, parseInt(document.getElementById('goalValue').value) || 3);
       state.goalUnit = document.getElementById('goalUnit').value || 'days';
       state.glassMl = parseInt(document.getElementById('glassSize').value) || 250;
+      const elTypeEl = document.getElementById('electroType');
+      if (elTypeEl) state.electroType = elTypeEl.value || 'mix';
       localStorage.setItem('fastingApp_v1', JSON.stringify(state));
       applyTheme(); applyTypography(); applyLang(); updateWaterUI(); updateTimerUI(); renderLists();
     }
