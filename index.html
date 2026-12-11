@@ -189,12 +189,25 @@
       <button type="button" id="btnEditStart" class="btn outline" onclick="openStartModal()">🕒 Старт</button>
     </div>
   </div>
-    <div class="card">
+      <div class="card">
     <div class="row" style="justify-content: space-between; margin-bottom: 6px;">
       <span style="font-size: 13px; font-weight: 700;" id="lblWaterTitle">💧 Вода: <span id="waterCount">0</span> стак.</span>
       <span style="font-size: 12px; color: var(--accent); font-weight: 600;" id="waterMl">0 / 2000 мл</span>
     </div>
-        <div class="card">
+    <div class="row">
+      <button type="button" id="btnAddWater" class="btn small" style="flex: 1;" onclick="appWater()">+ 1 стакан</button>
+      <select id="glassSize" onchange="appSave()" aria-label="Glass size" style="width: auto; padding: 7px 6px; border-radius: 10px; border: 1px solid var(--border); background: var(--input-bg); color: var(--accent); font-weight: 700; font-size: 12px; cursor: pointer;">
+        <option value="150">150 мл</option>
+        <option value="200">200 мл</option>
+        <option value="250" selected>250 мл</option>
+        <option value="300">300 мл</option>
+        <option value="350">350 мл</option>
+        <option value="500">500 мл</option>
+      </select>
+      <button type="button" id="btnResetWater" class="btn small outline" style="width: auto; padding: 7px 10px;" onclick="appResetWater()">↺</button>
+    </div>
+  </div>
+  <div class="card">
     <div class="row" style="justify-content: space-between; margin-bottom: 6px;">
       <span style="font-size: 13px; font-weight: 700;" id="lblElectroTitle">🧂 Электролиты: <span id="electroCount">0</span> порц.</span>
       <span style="font-size: 12px; color: var(--strip-strong); font-weight: 600;" id="electroGoalTxt">0 / 2 порц.</span>
@@ -208,19 +221,6 @@
         <option value="pack" id="optElPack">1 пакетик</option>
       </select>
       <button type="button" id="btnResetElectro" class="btn small outline" style="width: auto; padding: 7px 10px;" onclick="appResetElectro()">↺</button>
-    </div>
-  </div>
-    <div class="row">
-      <button type="button" id="btnAddWater" class="btn small" style="flex: 1;" onclick="appWater()">+ 1 стакан</button>
-      <select id="glassSize" onchange="appSave()" aria-label="Glass size" style="width: auto; padding: 7px 6px; border-radius: 10px; border: 1px solid var(--border); background: var(--input-bg); color: var(--accent); font-weight: 700; font-size: 12px; cursor: pointer;">
-        <option value="150">150 мл</option>
-        <option value="200">200 мл</option>
-        <option value="250" selected>250 мл</option>
-        <option value="300">300 мл</option>
-        <option value="350">350 мл</option>
-        <option value="500">500 мл</option>
-      </select>
-      <button type="button" id="btnResetWater" class="btn small outline" style="width: auto; padding: 7px 10px;" onclick="appResetWater()">↺</button>
     </div>
   </div>
     <div class="nav-grid">
